@@ -557,44 +557,6 @@ click -> command -> controller -> rules -> events -> screen plays animations
   deterministic). A sequence number detects drift; a snapshot repairs it.
 * **Hot-seat** is the same flow with `LocalController`, no network.
 
-## Things you'll want to do
-
-**Add a Card Chess card**: duplicate a file in `games/card_chess/data/cards/`, change `id`, `display_name`,
-`icon` and `offsets`, and add the path to `CARD_PATHS` in `card_library.gd`. The draft screen picks it up
-by itself. (The draft needs at least `2 * HAND_SIZE + 1` cards.) `mode = JUMP_OVER` gives Jumper-style
-leaps; `relative_to_owner` makes offsets flip for Player 2.
-
-**Add a new animation**: add an event in `CardChessGame`, then a `match` branch in
-`CardChessScreen._play()` that `await`s your tween.
-
-**The pop-up effect**: cards and tiles that are selected rise and grow slightly. It lives in
-`scripts/core/lift_button.gd` (`LIFT` = how far it rises, `POP_SCALE` = how much it grows), and
-every card, tile and block button build on it. The room it needs above it is reserved in the layout.
-
-**Cards**: every card in every game is a `PlayingCard` (`scripts/core/playing_card.gd`): one shape, one
-hover pop, one gold selected outline, one flip and one way to cross the table, timed by `Motion`
-(`LIFT_TIME`, `CARD_FLIP_TIME`, `CARD_MOVE_TIME`). A new game's cards should be `PlayingCard`s or
-subclasses of it (see "The card" in `ARCHITECTURE.md`).
-
-**Tiles, blocks and chips** work the same way: every tile is a `GameTile` (`scripts/core/game_tile.gd`; Black
-and White's `TileView`), every block a `GameBlock` (`scripts/core/game_block.gd`; Heavy 13's cubes), with
-`GameBlockButton` for a block picked from a row, and every chip a `GameChip` (`scripts/core/game_chip.gd`; Heavy
-13's coins). Each has one shape rule, one hover, one selected look, one flip and one way to travel, timed by
-`Motion` (`TILE_*`, `BLOCK_*`, `CHIP_*`). A new game's tiles, blocks and chips should subclass them and add only
-what is truly their own: where the art is, its aspect, the outline shape (see "Tiles, blocks and chips" in
-`ARCHITECTURE.md`).
-
-**Tune the look**: `BoardView` exports `piece_height_in_cells`, `piece_foot_ratio`,
-`art_margins`, `move_time`, `capture_time`. The board's size, and how far the
-characters sit from it, are worked out in `CardChessScreen._apply_sizes()` from the
-space inside the background's gold frame (`FRAME_FRACTION`, `FRAME_PADDING`,
-`WAITING_CARD_SIZE`).
-
-**Who goes first**: the *second player* moves second and picks all the cards for the
-round. Two options in the Options menu control who that is: a coin toss for round 1,
-and "loser of a round goes second" for later rounds (`add_turn_order()` in `SettingsSchema`). The coin
-toss uses a seed the host shares, so both machines get the same result.
-
 ## Playing online
 
 **Click a game** on the title screen to open its lobby. An online-capable game offers **Host Online Game**
