@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/core/player_panel.tscn" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/core/player_seat.gd" id="2_script"]
+
+[node name="PlayerSeat" instance=ExtResource("1_panel")]
+script = ExtResource("2_script")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://games/card_chess/logic/card_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://crjdh8arlk3vu" path="res://games/card_chess/assets/attackerCard.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"attacker"
+display_name = "Attacker"
+icon = ExtResource("2_icon")
+mode = 0
+offsets = Array[Vector2i]([Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(0, -2)])
+relative_to_owner = true

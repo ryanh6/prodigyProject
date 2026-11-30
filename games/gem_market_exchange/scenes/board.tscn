@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/gem_market_exchange/ui/board.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://games/gem_market_exchange/assets/board.png" id="2_art"]
+
+[node name="Board" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Art" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("2_art")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Note" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Centre" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1

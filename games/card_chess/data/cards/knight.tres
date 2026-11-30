@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://games/card_chess/logic/card_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b044i6yeeg1by" path="res://games/card_chess/assets/knightCard.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"knight"
+display_name = "Knight"
+icon = ExtResource("2_icon")
+mode = 0
+offsets = Array[Vector2i]([Vector2i(2, 1), Vector2i(2, -1), Vector2i(1, 2), Vector2i(-1, 2), Vector2i(-2, 1), Vector2i(-2, -1), Vector2i(1, -2), Vector2i(-1, -2)])
+relative_to_owner = false

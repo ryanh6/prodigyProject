@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GameDescriptor" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/game_descriptor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://games/black_and_white/thumbnail.png" id="2_thumb"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"black_and_white"
+title = "Black and White"
+thumbnail = ExtResource("2_thumb")
+description = "A game of hidden numbers. Both players place a tile face down each round; the higher number wins, and you only ever see the colour of your opponent's tile."
+tags = PackedStringArray("bluffing", "tiles", "hidden information", "numbers")
+sort_order = 20
+logic_path = "res://games/black_and_white/logic/black_white_game.gd"
+screen_path = "res://games/black_and_white/scenes/game_screen.tscn"
+min_players = 2
+max_players = 3
+default_players = 2
+supports_online = true
+bot_path = "res://games/black_and_white/logic/black_and_white_bot.gd"

@@ -1,0 +1,27 @@
+role interactions / rules to fix
+- gravity can also drag anyone behind them to 1 space right behind them (not only people in front of gravity)
+- reset ability only activates when it moves backwards, reset cannot move backward using their own cards
+- push deals with each player case individually (they can send some forward and some back if they want)
+- with ability activates when it uses its last move card (i think thats already implemented)
+- one cannot skip, they must move forwards or back
+
+- abilties that require you to pick another player cannot be used consecutively on the same player
+
+- apparently there are more roles (found in a later episode)
+- (implemented) offer: whenever your cards are reset, you give a move card of your choice to another player (this does mean what someone could have 5-6 cards total)
+- (implemented) copy: whenever your cards are reset, pick another player and copy their ability, you will use this ability until your next card reset
+- there is a option in the setting to toggle unions ability, when changed, union ability can be used selectively instead of automatically
+
+implementation choices for offer / copy
+- a "reset" is any time a hand is refilled (last card spent, Jump at two cards, or Reset's ability)
+- offer gives a card out of their own fresh hand, so they keep 3; the receiver can hold duplicates
+- offer and copy come last in turn order (role order)
+- copy has no ability until their first reset; at each reset the old copied ability ends, but it still reacts to that reset (so a copied Offer gives a card first), then copy picks again
+- a silenced offer / copy does nothing on reset (copy's old ability still ends)
+
+settings
+- players: 8 to 13. Standard turn order (by role): Gravity, Reset, Push, Delete, Offer, With, Union, One, Mirror, Copy, Jump, Silence, Quick. Only drafted roles take part.
+- order of play option: standard / player order (seat 1 first) / random (shuffled once from the match seed, never reshuffled)
+- one "may skip their ability" option per role except Jump and Quick (default on). Off = the ability is mandatory.
+  skip meanings: Gravity = move normally instead; Push = leave that racer alone (asked per racer, not asked again while they share the space);
+  Union = choose whether to pull (off: pulls automatically); Silence = cast on nobody; Offer = give nothing; Copy = copy nobody.

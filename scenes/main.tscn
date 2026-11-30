@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://ii3yqq8sluxu"]
+
+[ext_resource type="Script" uid="uid://crv74s8yg6g32" path="res://scripts/main.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://qvf8ltyjblya" path="res://scripts/core/screen_manager.gd" id="2_screens"]
+[ext_resource type="PackedScene" path="res://scenes/core/title_screen.tscn" id="3_title"]
+[ext_resource type="PackedScene" path="res://scenes/core/option_screen.tscn" id="4_options"]
+[ext_resource type="PackedScene" path="res://scenes/core/lobby_screen.tscn" id="5_lobby"]
+[ext_resource type="PackedScene" path="res://scenes/core/pause_screen.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://scenes/core/round_summary_screen.tscn" id="7_summary"]
+
+[node name="Main" type="Control" unique_id=2027613190]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Screens" type="Control" parent="." unique_id=416982087]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_screens")
+
+[node name="TitleScreen" parent="Screens" unique_id=263281395 instance=ExtResource("3_title")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="OptionScreen" parent="Screens" unique_id=1549560006 instance=ExtResource("4_options")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="LobbyScreen" parent="Screens" unique_id=1487517522 instance=ExtResource("5_lobby")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="PauseScreen" parent="Screens" unique_id=108165742 instance=ExtResource("6_pause")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="RoundSummaryScreen" parent="Screens" instance=ExtResource("7_summary")]
+unique_name_in_owner = true
+layout_mode = 1

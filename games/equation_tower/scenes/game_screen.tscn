@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/equation_tower/ui/equation_tower_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/shared/backgrounds/newBackground.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://games/equation_tower/scenes/stand_view.tscn" id="3_stand"]
+[ext_resource type="PackedScene" path="res://games/equation_tower/scenes/target_panel.tscn" id="4_target"]
+[ext_resource type="PackedScene" path="res://games/equation_tower/scenes/declare_panel.tscn" id="5_declare"]
+[ext_resource type="PackedScene" path="res://games/equation_tower/scenes/solve_panel.tscn" id="6_solve"]
+[ext_resource type="PackedScene" path="res://scenes/core/timer_dial.tscn" id="7_dial"]
+[ext_resource type="PackedScene" path="res://scenes/core/player_strip.tscn" id="8_strip"]
+
+[node name="EquationTowerScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Page" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Page/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="HeaderSpacer" type="Control" parent="Page/Layout/Header"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+
+[node name="RoundLabel" type="Label" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.17, 0.1, 0.05, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Menu"
+
+[node name="Body" type="HBoxContainer" parent="Page/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="LeftSide" type="VBoxContainer" parent="Page/Layout/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="LeftTopGap" type="Control" parent="Page/Layout/Body/LeftSide"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TargetPanel" parent="Page/Layout/Body/LeftSide" instance=ExtResource("4_target")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="LeftColumn" type="VBoxContainer" parent="Page/Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="StandsRow" type="HBoxContainer" parent="Page/Layout/Body/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Stand1" parent="Page/Layout/Body/LeftColumn/StandsRow" instance=ExtResource("3_stand")]
+layout_mode = 2
+size_flags_horizontal = 3
+stand_index = 0
+
+[node name="Stand2" parent="Page/Layout/Body/LeftColumn/StandsRow" instance=ExtResource("3_stand")]
+layout_mode = 2
+size_flags_horizontal = 3
+stand_index = 1
+
+[node name="Stand3" parent="Page/Layout/Body/LeftColumn/StandsRow" instance=ExtResource("3_stand")]
+layout_mode = 2
+size_flags_horizontal = 3
+stand_index = 2
+
+[node name="Stand4" parent="Page/Layout/Body/LeftColumn/StandsRow" instance=ExtResource("3_stand")]
+layout_mode = 2
+size_flags_horizontal = 3
+stand_index = 3
+
+[node name="StandsGap" type="Control" parent="Page/Layout/Body/LeftColumn"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RightArea" type="Control" parent="Page/Layout/Body"]
+custom_minimum_size = Vector2(290, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+mouse_filter = 2
+
+[node name="RightColumn" type="VBoxContainer" parent="Page/Layout/Body/RightArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="RightTopGap" type="Control" parent="Page/Layout/Body/RightArea/RightColumn"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Dial" parent="Page/Layout/Body/RightArea/RightColumn" instance=ExtResource("7_dial")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(116, 126)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="DeclarerSlot" type="CenterContainer" parent="Page/Layout/Body/RightArea/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="Page/Layout/Body/RightArea/RightColumn"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.1, 0.05, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.75)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DeclarePanel" parent="Page/Layout/Body/RightArea/RightColumn" instance=ExtResource("5_declare")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SolvePanel" parent="Page/Layout/Body/RightArea/RightColumn" instance=ExtResource("6_solve")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="RosterScroll" type="ScrollContainer" parent="Page/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 158)
+layout_mode = 2
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="Roster" parent="Page/Layout/RosterScroll" instance=ExtResource("8_strip")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="FlyLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

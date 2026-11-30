@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GameDescriptor" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/game_descriptor.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"template_game"
+title = "Race to 21"
+description = "Template game for 2 to 20 players: take turns adding to the total, and land exactly on the target to win. Copy it with tools/new_game.py to start a new game."
+tags = PackedStringArray("template", "party", "numbers")
+sort_order = 900
+listed = false
+logic_path = "res://games/template_game/logic/race_game.gd"
+screen_path = "res://games/template_game/scenes/game_screen.tscn"
+min_players = 2
+max_players = 20
+default_players = 4
+supports_online = true

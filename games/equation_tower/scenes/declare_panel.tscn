@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/equation_tower/ui/declare_panel.gd" id="1_script"]
+
+[node name="DeclarePanel" type="VBoxContainer"]
+theme_override_constants/separation = 6
+alignment = 1
+script = ExtResource("1_script")
+
+[node name="Prompt" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "How many moves?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Stepper" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Minus" type="Button" parent="Stepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+text = "−"
+
+[node name="Number" type="Label" parent="Stepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Stepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+text = "+"
+
+[node name="Declare" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Declare"

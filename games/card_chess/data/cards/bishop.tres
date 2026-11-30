@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://games/card_chess/logic/card_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bs3676klvd2j3" path="res://games/card_chess/assets/bishopCard.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bishop"
+display_name = "Bishop"
+icon = ExtResource("2_icon")
+mode = 0
+offsets = Array[Vector2i]([Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)])
+relative_to_owner = false

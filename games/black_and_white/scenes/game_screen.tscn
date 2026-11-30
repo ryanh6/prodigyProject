@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/black_and_white/ui/game_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/shared/backgrounds/newBackground.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://games/black_and_white/scenes/round_history.tscn" id="5_history"]
+[ext_resource type="PackedScene" path="res://games/black_and_white/scenes/player_panel.tscn" id="6_panel"]
+[ext_resource type="PackedScene" path="res://games/black_and_white/scenes/board_view.tscn" id="8_board"]
+[ext_resource type="PackedScene" path="res://scenes/core/round_overlay.tscn" id="9_round"]
+
+[node name="BlackWhiteScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Layout" type="BoxContainer" parent="Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="LeftPanel" parent="Margin/Layout" instance=ExtResource("6_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Center" type="VBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="InfoBox" type="VBoxContainer" parent="Margin/Layout/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ScoreLabel" type="Label" parent="Margin/Layout/Center/InfoBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.1, 0.05, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "Score 0 - 0"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StatusLabel" type="Label" parent="Margin/Layout/Center/InfoBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.17, 0.1, 0.05, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="History" parent="Margin/Layout/Center/InfoBox" instance=ExtResource("5_history")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SlotsBox" parent="Margin/Layout/Center" instance=ExtResource("8_board")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RightPanel" parent="Margin/Layout" instance=ExtResource("6_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BottomRow" type="HBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="RoundOverlay" parent="." instance=ExtResource("9_round")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="EffectsLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PauseButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 36)
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 36.0
+focus_mode = 0
+text = "Menu"

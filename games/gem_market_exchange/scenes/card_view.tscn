@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/gem_market_exchange/ui/card_view.gd" id="1_script"]
+
+[node name="GemMarketCardView" type="Button"]
+script = ExtResource("1_script")

@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/heavy_load_13/ui/action_bar.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/pick_panel.tscn" id="5_pick"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/cube_view.tscn" id="7_cube"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/coin_view.tscn" id="8_coin"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/place_panel.tscn" id="6_place"]
+
+[node name="ActionBar" type="PanelContainer"]
+custom_minimum_size = Vector2(300, 0)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_script")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="NameRoom" type="Control" parent="Box"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TurnIcon" type="TextureRect" parent="Box"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TurnLoot" type="HBoxContainer" parent="Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TurnCube" parent="Box/TurnLoot" instance=ExtResource("7_cube")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="TurnCoin" parent="Box/TurnLoot" instance=ExtResource("8_coin")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PickPanel" parent="Box" instance=ExtResource("5_pick")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlacePanel" parent="Box" instance=ExtResource("6_place")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ContinueButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "Next round"

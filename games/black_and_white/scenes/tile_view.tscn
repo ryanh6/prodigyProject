@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/black_and_white/ui/tile_view.gd" id="1_script"]
+
+[node name="TileView" type="Button"]
+custom_minimum_size = Vector2(70, 120)
+focus_mode = 0
+script = ExtResource("1_script")

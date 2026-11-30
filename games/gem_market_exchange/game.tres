@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GameDescriptor" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/game_descriptor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://games/gem_market_exchange/thumbnail.png" id="2_thumb"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gem_market_exchange"
+title = "Gem Market Exchange"
+thumbnail = ExtResource("2_thumb")
+backdrop_path = "res://games/gem_market_exchange/assets/backdrop.png"
+thumbnail_region = Rect2(0.455, 0.04, 0.545, 0.587)
+backdrop_content_x = 0.24
+title_image_path = "res://games/gem_market_exchange/assets/title.png"
+description = "Nine players, thirteen face-down gem cards. Look only at your own, then swap cards with a player, the common zone or the discard in a snake draft before everything is revealed (an amethyst must go to another player). Emeralds, sapphires and rubies are multiplied by the matching cards in the common zone, amethysts hurt, and taking one from a player earns a bonus. Three rounds by default (an option), and an optional cursed mode where the discard curses its gem."
+tags = PackedStringArray("party", "bluffing", "hidden cards", "swapping", "cards")
+sort_order = 60
+listed = true
+logic_path = "res://games/gem_market_exchange/logic/gem_market_exchange_game.gd"
+screen_path = "res://games/gem_market_exchange/scenes/game_screen.tscn"
+min_players = 9
+max_players = 9
+default_players = 9
+supports_online = true
+bot_path = "res://games/gem_market_exchange/logic/gem_market_exchange_bot.gd"

@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/heavy_load_13/ui/heavy_load_13_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/shared/backgrounds/newBackground.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/scale_view.tscn" id="3_scale"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/action_bar.tscn" id="4_bar"]
+[ext_resource type="PackedScene" path="res://scenes/core/round_overlay.tscn" id="5_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/core/player_strip.tscn" id="9_strip"]
+
+[node name="HeavyLoad13Screen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Page" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Page/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="HeaderSpacer" type="Control" parent="Page/Layout/Header"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+
+[node name="RoundLabel" type="Label" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.17, 0.1, 0.05, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "Menu"
+
+[node name="Body" type="HBoxContainer" parent="Page/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="LeftColumn" type="VBoxContainer" parent="Page/Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ScalesRow" type="HBoxContainer" parent="Page/Layout/Body/LeftColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RedScale" parent="Page/Layout/Body/LeftColumn/ScalesRow" instance=ExtResource("3_scale")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+scale_color = "red"
+
+[node name="BlueScale" parent="Page/Layout/Body/LeftColumn/ScalesRow" instance=ExtResource("3_scale")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+scale_color = "blue"
+
+[node name="GreenScale" parent="Page/Layout/Body/LeftColumn/ScalesRow" instance=ExtResource("3_scale")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+scale_color = "green"
+
+[node name="RightColumn" type="VBoxContainer" parent="Page/Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ActionBar" parent="Page/Layout/Body/RightColumn" instance=ExtResource("4_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RosterScroll" type="ScrollContainer" parent="Page/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 158)
+layout_mode = 2
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="Roster" parent="Page/Layout/RosterScroll" instance=ExtResource("9_strip")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="FlyLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RoundOverlay" parent="." instance=ExtResource("5_overlay")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

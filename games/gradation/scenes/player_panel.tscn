@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/core/player_panel.tscn" id="1_panel"]
+[ext_resource type="Script" path="res://games/gradation/ui/gradation_player_panel.gd" id="2_script"]
+[ext_resource type="Script" path="res://games/gradation/ui/gradation_hand_view.gd" id="3_hand"]
+
+[node name="PlayerPanel" instance=ExtResource("1_panel")]
+alignment = 1
+script = ExtResource("2_script")
+
+[node name="Hand" type="HBoxContainer" parent="Head/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_hand")

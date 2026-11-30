@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/gem_market_exchange/ui/gem_market_exchange_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/shared/backgrounds/newBackground.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://games/gem_market_exchange/scenes/board.tscn" id="4_board"]
+[ext_resource type="PackedScene" path="res://scenes/core/player_strip.tscn" id="7_roster"]
+
+[node name="GemMarketExchangeScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Page" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Page/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RoundLabel" type="Label" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Round 1 of 3"
+vertical_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="Page/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Menu"
+
+[node name="Table" type="VBoxContainer" parent="Page/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Board" parent="Page/Layout/Table" instance=ExtResource("4_board")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Roster" parent="Page/Layout/Table" instance=ExtResource("7_roster")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4

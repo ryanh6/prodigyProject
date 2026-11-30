@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/equation_tower/ui/target_panel.gd" id="1_script"]
+
+[node name="TargetPanel" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+script = ExtResource("1_script")
+
+[node name="Target" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(118, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TargetRibbon" type="PanelContainer" parent="Target"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TargetTitle" type="Label" parent="Target/TargetRibbon"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "TARGET"
+horizontal_alignment = 1
+
+[node name="TargetPlate" type="PanelContainer" parent="Target"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TargetBox" type="Control" parent="Target/TargetPlate"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TargetNumber" type="Label" parent="Target/TargetPlate/TargetBox"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Height" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(118, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="HeightRibbon" type="PanelContainer" parent="Height"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeightTitle" type="Label" parent="Height/HeightRibbon"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "FLOORS"
+horizontal_alignment = 1
+
+[node name="HeightPlate" type="PanelContainer" parent="Height"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeightBox" type="Control" parent="Height/HeightPlate"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeightNumber" type="Label" parent="Height/HeightPlate/HeightBox"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "0"
+horizontal_alignment = 1

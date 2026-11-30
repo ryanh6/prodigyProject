@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://games/equation_tower/ui/block_view.gd" id="1_script"]
+
+[node name="BlockView" type="Control"]
+custom_minimum_size = Vector2(28, 10)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_script")

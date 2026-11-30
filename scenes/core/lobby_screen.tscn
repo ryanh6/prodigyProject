@@ -1,0 +1,301 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/lobby_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/core/game_backdrop.gd" id="2_backdrop"]
+
+[node name="LobbyScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.08, 0.1, 1)
+
+[node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_backdrop")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Margin/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Back"
+
+[node name="Spacer" type="Control" parent="Margin/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="OptionsButton" type="Button" parent="Margin/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Options"
+
+[node name="TopFiller" type="Control" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="CenterRow" type="HBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="CenterLead" type="Control" parent="Margin/Layout/CenterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Center" type="VBoxContainer" parent="Margin/Layout/CenterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="TitleLabel" type="Label" parent="Margin/Layout/CenterRow/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 84
+text = "Game"
+horizontal_alignment = 1
+
+[node name="TitleImage" type="TextureRect" parent="Margin/Layout/CenterRow/Center"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 3
+stretch_mode = 5
+
+[node name="CodePanel" type="PanelContainer" parent="Margin/Layout/CenterRow/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="CodeMargin" type="MarginContainer" parent="Margin/Layout/CenterRow/Center/CodePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
+
+[node name="CodeBox" type="VBoxContainer" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="CodeCaption" type="Label" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin/CodeBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.8, 1)
+text = "Room code"
+horizontal_alignment = 1
+
+[node name="CodeLabel" type="Label" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin/CodeBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.75, 0.3, 1)
+theme_override_font_sizes/font_size = 60
+text = "----"
+horizontal_alignment = 1
+
+[node name="RoomStatusLabel" type="Label" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin/CodeBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="CodeButtons" type="HBoxContainer" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin/CodeBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="CopyButton" type="Button" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin/CodeBox/CodeButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Copy code"
+
+[node name="RetryButton" type="Button" parent="Margin/Layout/CenterRow/Center/CodePanel/CodeMargin/CodeBox/CodeButtons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Try again"
+
+[node name="Actions" type="VBoxContainer" parent="Margin/Layout/CenterRow/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="PlayLocalButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Play Local"
+
+[node name="BotRow" type="HBoxContainer" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayBotButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions/BotRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Play vs Bot"
+
+[node name="BotLevelOption" type="OptionButton" parent="Margin/Layout/CenterRow/Center/Actions/BotRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 42)
+layout_mode = 2
+tooltip_text = "How strong the bots play."
+
+[node name="HostButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Host Online Game"
+
+[node name="JoinButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+toggle_mode = true
+text = "Join Game via Code"
+
+[node name="JoinRow" type="HBoxContainer" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="JoinEdit" type="LineEdit" parent="Margin/Layout/CenterRow/Center/Actions/JoinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Room code"
+alignment = 1
+max_length = 8
+
+[node name="JoinGoButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions/JoinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 42)
+layout_mode = 2
+text = "Join"
+
+[node name="JoinMessage" type="Label" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.6, 0.5, 1)
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="BotRoomRow" type="HBoxContainer" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AddBotButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions/BotRoomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Fill an empty seat with a bot."
+text = "Add Bot"
+
+[node name="RemoveBotButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions/BotRoomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Take a bot out of the room."
+text = "Remove Bot"
+
+[node name="ReadyRow" type="HBoxContainer" parent="Margin/Layout/CenterRow/Center/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ReadyButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions/ReadyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Ready"
+
+[node name="StartNowButton" type="Button" parent="Margin/Layout/CenterRow/Center/Actions/ReadyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "Start"
+
+[node name="BottomFiller" type="Control" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PlayersBox" type="VBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayersCaption" type="Label" parent="Margin/Layout/PlayersBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "Players: 1 / 2"
+horizontal_alignment = 1
+
+[node name="PlayersRow" type="HBoxContainer" parent="Margin/Layout/PlayersBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0

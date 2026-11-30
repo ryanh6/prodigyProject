@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/core/player_panel.tscn" id="1_panel"]
+[ext_resource type="Script" path="res://games/heavy_load_13/ui/player_panel.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/coin_view.tscn" id="3_coin"]
+[ext_resource type="PackedScene" path="res://games/heavy_load_13/scenes/cube_view.tscn" id="4_cube"]
+
+[node name="PlayerPanel" instance=ExtResource("1_panel")]
+custom_minimum_size = Vector2(150, 0)
+script = ExtResource("2_script")
+
+[node name="Loot" type="HBoxContainer" parent="Head/Content"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Cube" parent="Head/Content/Loot" instance=ExtResource("4_cube")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Coin" parent="Head/Content/Loot" instance=ExtResource("3_coin")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+coin_size = 40.0

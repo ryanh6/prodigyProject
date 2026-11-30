@@ -1,0 +1,6 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://games/middle_race/ui/track_view.gd" id="1"]
+[node name="Track" type="Control"]
+size_flags_horizontal = 3
+mouse_filter = 2
+script = ExtResource("1")
