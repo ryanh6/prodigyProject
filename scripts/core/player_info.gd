@@ -37,7 +37,7 @@ const ICON_PATHS: Array[String] = [
 ## Each animal's own colour (its suit), measured from the icon art, in the order of ICON_PATHS. The score's
 ## gradient ends in it (ScoreStyle), so a player's points carry the colour of their animal.
 const ICON_COLORS: Array[Color] = [
-	Color("#f03b17"),   # lion
+	Color("#e8a71c"),   # lion
 	Color("#df151d"),   # ox
 	Color("#052eae"),   # wolf
 	Color("#147d3b"),   # deer
