@@ -79,6 +79,19 @@ func run() -> void:
 	await process_frame
 	check(screen.shown.size() == 2 and screen.shown[0]["seat"] == 1, "just the two, the winner first")
 
+	print("# the winner alone (request_winner)")
+	screen.show_winner(null, {"icon": PlayerInfo.icon(0), "detail": "1st  ·  5 - 3"}, "Player 1 wins the match!", 0, -1)
+	await process_frame
+	await process_frame
+	check(screen.shown.size() == 1 and screen.podium.get_child_count() == 1, "only the winner")
+	check(screen.shown[0]["wreath"].texture == RankBadge.texture(RankBadge.Kind.GOLD), "in the gold wreath")
+	check((screen.shown[0]["place_label"] as Label).text == "1st  ·  5 - 3", "the line under the name is the game's")
+	var middle: float = (screen.shown[0]["holder"] as Control).get_global_rect().get_center().x
+	check(absf(middle - screen.size.x / 2.0) < 2.0, "centred (%.1f of %.1f)" % [middle, screen.size.x])
+	check(screen.title_label.text == "Player 1 wins the match!", "titled by the game")
+	screen.finish_now()
+	check(screen.is_ready_to_continue() and is_equal_approx(screen.shown[0]["wreath"].modulate.a, WinnerScreen.WREATH_ALPHA), "finish_now shows the wreath")
+
 	print("# a narrow window")
 	root.get_window().size = Vector2i(720, 1280)
 	await process_frame

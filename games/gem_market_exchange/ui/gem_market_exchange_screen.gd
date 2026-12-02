@@ -35,12 +35,15 @@ extends GameScreenBase
 const REVEAL_STEP: float = 0.16
 const SUMMARY_DELAY: float = 1.5
 const FRAME_PADDING: float = 15.0
+## The header row's height when there is no round visual over it.
+const HEADER_HEIGHT: float = 34.0
 ## The biggest portrait along the strip (the strip shrinks it if the seats are narrow).
 const ROSTER_ICON_SIZE: float = 84.0
 ## The narrowest gap between two seats of the strip (the seats are spaced like the board's slots above them).
 const ROSTER_MIN_GAP: float = 6.0
-## The page height the board leaves for the header, the player strip and the gaps between them.
-const BOARD_RESERVE: float = 200.0
+## The page height the board leaves for the player strip and the gaps between the rows (the rows
+## above it, the header and the status line, are measured).
+const BOARD_RESERVE: float = 132.0
 
 var controller: GameController
 var game: GemMarketExchangeGame
@@ -48,6 +51,10 @@ var game: GemMarketExchangeGame
 @onready var background: TextureRect = %Background
 @onready var page: Control = %Page
 @onready var layout: VBoxContainer = %Layout
+## The top row: the Menu button, beside the round visual (which GameScreenBase places over it). The status line is
+## the row under it.
+@onready var header: HBoxContainer = %Header
+@onready var status_row: HBoxContainer = %StatusRow
 @onready var round_label: Label = %RoundLabel
 @onready var status_label: Label = %StatusLabel
 @onready var menu_button: Button = %MenuButton
@@ -86,6 +93,7 @@ const BACKLOG_PAUSE := 0.55
 func _ready() -> void:
 	menu_button.pressed.connect(request_pause.emit)
 	resized.connect(_resize_page)
+	round_tracker_changed.connect(_resize_page)   # the header row is as tall as the round visual
 	for label in [round_label, status_label]:
 		label.add_theme_color_override("font_color", GemMarketStyle.INK)
 		label.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.85))
@@ -139,14 +147,17 @@ func bind(new_controller: GameController) -> void:
 func _resize_page() -> void:
 	if background == null or background.texture == null:
 		return
-	var bounds := FrameLayout.inner_rect(size, background.texture, FRAME_PADDING)
+	var bounds := FrameLayout.inner_rect(size, FRAME_PADDING)
 	page.position = bounds.position
 	page.size = bounds.size
 	layout.position = Vector2.ZERO
 	layout.size = bounds.size
+	# The round visual stands across the top centre; the header row is as tall as it, so the status line is under it.
+	header.custom_minimum_size.y = maxf(HEADER_HEIGHT, round_tracker_bottom() - bounds.position.y)
 	# The board is as wide as the page and keeps its art's shape; the strip goes right under it.
 	# (On a short, wide window it gets whatever height is left, and fits its art into that.)
-	var room := bounds.size.y - BOARD_RESERVE
+	var top_rows := header.custom_minimum_size.y + status_row.get_combined_minimum_size().y
+	var room := bounds.size.y - BOARD_RESERVE - top_rows
 	board.custom_minimum_size.y = floorf(minf(bounds.size.x * GemMarketBoard.ART_SIZE.y / GemMarketBoard.ART_SIZE.x, room))
 	_align_roster()
 
@@ -239,6 +250,7 @@ func _face_for(seat: int) -> int:
 
 func _sync_all() -> void:
 	round_label.text = "Round %d of %d" % [maxi(game.round_number, 1), game.total_rounds()]
+	refresh_round_tracker()
 	board.set_cursed(game.is_cursed_mode())
 	_sync_table()
 	_refresh_input()
@@ -453,6 +465,7 @@ func _play_deal(generation: int) -> void:
 	_dealing = true
 	status_label.text = "Shuffling the gems..."
 	round_label.text = "Round %d of %d" % [maxi(game.round_number, 1), game.total_rounds()]
+	refresh_round_tracker()
 	var stale := func() -> bool: return generation != _generation
 	# Last round's cards, still on the table as they were, go back into the deck.
 	var on_table: Array = []
@@ -638,6 +651,13 @@ func _summary_entries() -> Array:
 		var score: int = game.scores[seat]
 		entries.append({"icon": _icons[seat], "score": score, "previous_score": score - game.last_gains[seat], "rank_badges": true})
 	return entries
+
+
+## The round visual: 1 to 10 rounds (the "Rounds" option).
+func round_track() -> Vector2i:
+	if game == null:
+		return Vector2i.ZERO
+	return Vector2i(game.round_number, game.total_rounds())
 
 
 ## The player clicked through the summary: deal the next round (only the host does this online).

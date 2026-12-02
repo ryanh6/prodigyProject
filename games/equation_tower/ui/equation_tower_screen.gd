@@ -127,7 +127,7 @@ func _make_clock() -> GameTimer:
 func _resize_page() -> void:
 	if background == null or background.texture == null:
 		return
-	var bounds := FrameLayout.inner_rect(size, background.texture, 15)
+	var bounds := FrameLayout.inner_rect(size, 15)
 	page.position = bounds.position
 	page.size = bounds.size
 	layout.position = Vector2.ZERO

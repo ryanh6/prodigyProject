@@ -121,7 +121,9 @@ func run() -> void:
 			"%s: the title ends before the close-up's art starts (%.2f of the page)" % [game.id, right])
 		main._show_title()
 		await settle()
-	check(with_backdrop >= 2, "Middle Race and Gem Market Exchange both have one (%d games)" % with_backdrop)
+	check(with_backdrop >= 3, "Middle Race, Gem Market Exchange and Black and White have one (%d games)" % with_backdrop)
+	var black_white := GameRegistry.find(&"black_and_white")
+	check(black_white.has_backdrop() and black_white.load_backdrop() != null, "Black and White zooms into its backdrop too")
 	check(GameRegistry.find(&"gem_market_exchange").has_backdrop(), "Gem Market Exchange has a backdrop")
 
 	print("# clicking the game zooms from its card into the lobby")

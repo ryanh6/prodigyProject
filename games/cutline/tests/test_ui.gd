@@ -108,7 +108,7 @@ func run() -> void:
 		inside = inside and page_rect.encloses(view.get_global_rect())
 	check(inside, "the groups are inside the frame")
 	check(s.roster.seats.all(func(p: PlayerSeat) -> bool: return p.score_chip.get_theme_stylebox("panel") is StyleBoxEmpty), "the scores are the shared number, no box")
-	check(s.layout.get_child(1) == s.groups_box, "nothing between the header and the groups: no order strip")
+	check(s.layout.get_child(1) == s.status_row and s.layout.get_child(2) == s.groups_box, "only the status line between the header and the groups: no order strip")
 	var distinct := {}
 	for panel in s.roster.seats:
 		distinct[panel.badge.icon.texture] = true

@@ -83,6 +83,7 @@ func _ready() -> void:
 	add_child(_summary_timer)
 	pause_button.pressed.connect(request_pause.emit)
 	resized.connect(_apply_layout)
+	round_tracker_changed.connect(_apply_layout, CONNECT_DEFERRED)   # it takes room at the top
 	waiting_card_view.disabled = true
 	_apply_layout()
 	turn_clock = TurnClock.attach(self, func() -> bool: return not _busy)
@@ -214,6 +215,7 @@ func _sync_all(instant: bool = false) -> void:
 	var rounds := game.tracker.rounds_won
 	score_label.text = "Score %d - %d" % [rounds[_left_id], rounds[_right_id]]
 	status_label.text = _status_text()
+	refresh_round_tracker()
 
 	# Always in the layout: with no waiting card yet (the draft) it shows an
 	# empty slot, like the hands, so nothing shifts when the cards arrive.
@@ -282,6 +284,13 @@ func _summary_entries() -> Array:
 		var won_now := 1 if game.last_winner_id == player_id else 0
 		entries.append({"icon": _icon_for(player_id), "score": score, "previous_score": score - won_now})
 	return entries
+
+
+## The round visual: a best-of-N match lasts at most N rounds (every round has a winner).
+func round_track() -> Vector2i:
+	if game == null:
+		return Vector2i.ZERO
+	return Vector2i(game.tracker.round_number, game.settings.get_int(&"best_of"))
 
 
 ## The player clicked through the summary: start the next round (only the host does this online).
@@ -453,11 +462,17 @@ func _apply_layout() -> void:
 
 	var portrait := size.y > size.x * 1.15
 	var inner := _inner_rect()
+	# The round visual (placed by GameScreenBase) stands across the top centre, where the score and status
+	# would be: the rest of the page starts under it.
+	var content := inner
+	var below_tracker := round_tracker_bottom()
+	if below_tracker > inner.position.y:
+		content = Rect2(inner.position.x, below_tracker, inner.size.x, inner.end.y - below_tracker)
 
-	margin.add_theme_constant_override("margin_left", roundi(inner.position.x))
-	margin.add_theme_constant_override("margin_top", roundi(inner.position.y))
-	margin.add_theme_constant_override("margin_right", roundi(size.x - inner.end.x))
-	margin.add_theme_constant_override("margin_bottom", roundi(size.y - inner.end.y))
+	margin.add_theme_constant_override("margin_left", roundi(content.position.x))
+	margin.add_theme_constant_override("margin_top", roundi(content.position.y))
+	margin.add_theme_constant_override("margin_right", roundi(size.x - content.end.x))
+	margin.add_theme_constant_override("margin_bottom", roundi(size.y - content.end.y))
 
 	var mode_changed := not _layout_known or portrait != _portrait
 	_layout_known = true
@@ -465,7 +480,7 @@ func _apply_layout() -> void:
 	if mode_changed:
 		_arrange(portrait)
 
-	_apply_sizes(inner)
+	_apply_sizes(content)
 	pause_button.position = Vector2(inner.end.x - pause_button.size.x, inner.position.y)
 
 	if mode_changed and game != null and not _busy:
@@ -473,7 +488,7 @@ func _apply_layout() -> void:
 
 
 func _inner_rect() -> Rect2:
-	return FrameLayout.inner_rect(size, background.texture, FRAME_PADDING)
+	return FrameLayout.inner_rect(size, FRAME_PADDING)
 
 
 func _arrange(portrait: bool) -> void:

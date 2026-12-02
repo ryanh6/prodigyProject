@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://games/card_chess/scenes/card_view.tscn" id="7_card"]
 [ext_resource type="PackedScene" path="res://games/card_chess/scenes/draft_screen.tscn" id="8_draft"]
 [ext_resource type="PackedScene" path="res://scenes/core/round_overlay.tscn" id="9_round"]
+[ext_resource type="Script" path="res://scripts/core/page_frame.gd" id="frame_script"]
+[ext_resource type="PackedScene" path="res://scenes/core/round_tracker.tscn" id="round_tracker_scene"]
 
 [node name="CardChessScreen" type="Control"]
 layout_mode = 3
@@ -29,6 +31,16 @@ mouse_filter = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("frame_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
 unique_name_in_owner = true
@@ -121,6 +133,9 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
 alignment = 1
+
+[node name="RoundTracker" parent="." instance=ExtResource("round_tracker_scene")]
+unique_name_in_owner = true
 
 [node name="DraftScreen" parent="." instance=ExtResource("8_draft")]
 unique_name_in_owner = true

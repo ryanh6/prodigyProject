@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/core/round_summary_screen.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/shared/backgrounds/newBackground.png" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/core/page_frame.gd" id="frame_script"]
+[ext_resource type="Script" path="res://scripts/core/round_tracker.gd" id="tracker_script"]
 
 [node name="RoundSummaryScreen" type="Control"]
 layout_mode = 3
@@ -25,6 +27,16 @@ texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("frame_script")
+
 [node name="Page" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 3
@@ -45,6 +57,20 @@ theme_override_font_sizes/font_size = 44
 text = "Round 1"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="RoundTracker" type="Control" parent="Page"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 90.0
+offset_bottom = 182.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("tracker_script")
+diamond_size = 32.0
+font_size = 19
 
 [node name="SeatLayer" type="Control" parent="Page"]
 unique_name_in_owner = true

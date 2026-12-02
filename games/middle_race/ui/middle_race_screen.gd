@@ -224,7 +224,7 @@ func bind(controller: GameController) -> void:
 
 
 func _resize_page() -> void:
-	var bounds := FrameLayout.inner_rect(size, _background.texture, 15)
+	var bounds := FrameLayout.inner_rect(size, 15)
 	_page.position = bounds.position
 	_page.size = bounds.size
 	# The roster is pinned to the bottom edge; the rest of the page lays out above it.

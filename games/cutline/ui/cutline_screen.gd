@@ -42,6 +42,8 @@ const GroupScene: PackedScene = preload("res://games/cutline/scenes/group_view.t
 const COUNT_STEP: float = 0.26
 const SUMMARY_DELAY: float = 1.3
 const FRAME_PADDING: float = 15.0
+## The header row's height when there is no round visual over it.
+const HEADER_HEIGHT: float = 34.0
 
 var controller: GameController
 var game: CutlineGame
@@ -49,6 +51,10 @@ var game: CutlineGame
 @onready var background: TextureRect = %Background
 @onready var page: Control = %Page
 @onready var layout: VBoxContainer = %Layout
+## The top row: the Menu button, beside the round visual (which GameScreenBase places over it). The status line is
+## the row under it.
+@onready var header: HBoxContainer = %Header
+@onready var status_row: HBoxContainer = %StatusRow
 @onready var round_label: Label = %RoundLabel
 @onready var status_label: Label = %StatusLabel
 @onready var menu_button: Button = %MenuButton
@@ -87,6 +93,7 @@ var turn_clock: TurnClock
 func _ready() -> void:
 	menu_button.pressed.connect(request_pause.emit)
 	resized.connect(_resize_page)
+	round_tracker_changed.connect(_resize_page)   # the header row is as tall as the round visual
 	bid_panel.bid_submitted.connect(_on_bid_submitted)
 	order_panel.undo.connect(_on_order_undo)
 	order_panel.cleared.connect(_on_order_cleared)
@@ -157,11 +164,13 @@ func bind(new_controller: GameController) -> void:
 func _resize_page() -> void:
 	if background == null or background.texture == null:
 		return
-	var bounds := FrameLayout.inner_rect(size, background.texture, FRAME_PADDING)
+	var bounds := FrameLayout.inner_rect(size, FRAME_PADDING)
 	page.position = bounds.position
 	page.size = bounds.size
 	layout.position = Vector2.ZERO
 	layout.size = bounds.size
+	# The round visual stands across the top centre; the header row is as tall as it, so the status line is under it.
+	header.custom_minimum_size.y = maxf(HEADER_HEIGHT, round_tracker_bottom() - bounds.position.y)
 
 
 # --- Input -----------------------------------------------------------------------------------
@@ -245,6 +254,7 @@ func _my_turn() -> bool:
 ## Draws everything from the model (the groups as the model holds them, counted or not).
 func _sync_all() -> void:
 	round_label.text = "Round %d of %d" % [game.round_number, game.rounds_total]
+	refresh_round_tracker()
 	if game.phase != CutlineGame.Phase.ORDERING:
 		_pending_order.clear()
 	var counted := game.phase == CutlineGame.Phase.ROUND_OVER or game.phase == CutlineGame.Phase.MATCH_OVER
@@ -322,7 +332,7 @@ func _refresh_input() -> void:
 	for view in group_views:
 		view.set_targetable(mine and hand.selected_value != 0)
 	_sync_roster()
-	status_label.text = _status_text(mine)
+	_set_status(_status_text(mine))
 
 
 ## Every seat's hand: numbers for the one seat that may see them (clickable on its turn), face-down cards for
@@ -416,6 +426,14 @@ func _status_text(_mine: bool) -> String:
 	return ""
 
 
+## The status line, in its own row under the round visual. With eight players the page is full, so the row is
+## only there when it has something to say: not while cards are placed (whose turn it is shows on the roster),
+## and not while the bid or order panel is open (the panel says the same).
+func _set_status(text: String) -> void:
+	status_label.text = text
+	status_row.visible = text != "" and not (bid_panel.visible or order_panel.visible)
+
+
 ## Whose hand to show: this device's own player, or on a shared device whoever is up. (Never shown to a
 ## spectator: see _refresh_input.)
 func _hand_seat() -> int:
@@ -455,6 +473,7 @@ func _play_batch(events: Array) -> void:
 	for seat in _shown_scores.size():
 		_shown_scores[seat] -= gains[seat]
 	round_label.text = "Round %d of %d" % [game.round_number, game.rounds_total]
+	refresh_round_tracker()
 	for index in group_views.size():
 		group_views[index].show_group(game.groups[index], false)   # face down: nobody's numbers
 		group_views[index].set_targetable(false)
@@ -464,13 +483,13 @@ func _play_batch(events: Array) -> void:
 		roster.seats[seat].set_score(_shown_scores[seat])
 		roster.seats[seat].set_line(SEAT_STATUS, "")
 	_sync_hands(false)   # nothing can be played while the round is counted
-	status_label.text = "Turning the cards over..."
+	_set_status("Turning the cards over...")
 	await Motion.pause(self, 0.7)
 	var stale := func() -> bool: return generation != _generation
 	for view in group_views:
 		if stale.call():
 			return
-		status_label.text = "Counting group %s..." % CutlineGroup.NAMES[view.index]
+		_set_status("Counting group %s..." % CutlineGroup.NAMES[view.index])
 		await view.reveal(game.groups[view.index], COUNT_STEP, stale)
 	if stale.call():
 		return
@@ -566,6 +585,13 @@ func _summary_entries() -> Array:
 		var score: int = game.players[seat].score
 		entries.append({"icon": _icons[seat], "score": score, "previous_score": score - game.last_gains[seat], "rank_badges": true})
 	return entries
+
+
+## The round visual: 2 to 4 rounds (the "Rounds" option).
+func round_track() -> Vector2i:
+	if game == null:
+		return Vector2i.ZERO
+	return Vector2i(game.round_number, game.rounds_total)
 
 
 ## The player clicked through the summary: start the next round (only the host does this online).

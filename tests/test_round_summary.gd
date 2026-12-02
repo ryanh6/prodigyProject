@@ -80,11 +80,12 @@ func run() -> void:
 	check(summary.visible and s.visible, "both screens are drawn while sliding")
 	check(summary.position.x > 0.0 and summary.position.x < width, "the summary is coming in from the right (x = %.0f)" % summary.position.x)
 	check(s.position.x < 0.0, "the table leaves to the left (x = %.0f)" % s.position.x)
-	check(game.phase == HeavyLoad13Game.Phase.ROUND_OVER and s.round_label.text.begins_with("Round 1 "), "the round is still round 1 (the next one starts on the click)")
+	check(game.phase == HeavyLoad13Game.Phase.ROUND_OVER and s.screen_round_tracker().current_round == 1, "the round is still round 1 (the next one starts on the click)")
 	await create_timer(ScreenManager.SLIDE_TIME).timeout
 	check(summary.visible and summary.position == Vector2.ZERO and not s.visible, "the summary rests, the table is hidden")
 	check(summary.seats.size() == game.player_count, "one seat per player")
-	check(summary.title_label.visible and summary.title_label.text == "Round 1", "the title says: " + summary.title_label.text)
+	check(not summary.title_label.visible and summary.round_tracker.visible and summary.round_tracker.current_round == 1, "no \"Round 1\" title: the round visual at the top says round 1")
+	check(summary.round_tracker.position.y < summary.title_label.position.y + summary.title_label.size.y, "...standing where the title was")
 	check(not summary.is_ready_to_continue() and not summary.hint_label.visible, "the animation is playing; no hint yet")
 	var final_scores: Array[int] = []
 	for p in game.player_count:
@@ -122,7 +123,7 @@ func run() -> void:
 		shown = shown and box_rect.position.x < icon_rect.end.x and box_rect.end.x > icon_rect.end.x \
 			and absf(baseline - icon_rect.end.y) < 1.5
 	check(shown, "each score overlaps its icon's bottom-right corner, sitting on its bottom edge, and shows that player's score")
-	var frame := FrameLayout.inner_rect(summary.size, summary.background.texture, 15)
+	var frame := FrameLayout.inner_rect(summary.size, 15)
 	var inside := true
 	for seat in summary.seats:
 		inside = inside and frame.encloses(seat.get_global_rect())
@@ -136,7 +137,7 @@ func run() -> void:
 	await create_timer(ScreenManager.SLIDE_TIME / 2.0).timeout
 	check(s.visible and s.position.x > 0.0 and s.position.x < width, "the game screen is coming in from the right (x = %.0f)" % s.position.x)
 	check(summary.position.x < 0.0, "the summary leaves to the left (x = %.0f)" % summary.position.x)
-	check(s.round_label.text.begins_with("Round 2 "), "the game screen already shows round 2")
+	check(s.screen_round_tracker().current_round == 2, "the game screen already shows round 2")
 	await create_timer(ScreenManager.SLIDE_TIME).timeout
 	check(s.visible and s.position == Vector2.ZERO and not summary.visible, "the game screen rests, the summary is hidden")
 	check(s.action_bar.pick_panel.visible, "round 2 is ready to pick")

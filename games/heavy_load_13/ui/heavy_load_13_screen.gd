@@ -33,6 +33,9 @@ signal cube_animations_finished
 const PanelScene: PackedScene = preload("res://games/heavy_load_13/scenes/player_panel.tscn")
 enum Cover { NONE, PASS }
 
+## The header row's height when there is no round visual over it.
+const HEADER_HEIGHT: float = 34.0
+
 var controller: GameController
 var game: HeavyLoad13Game
 var local_player_id: int = -1
@@ -40,6 +43,9 @@ var local_player_id: int = -1
 @onready var background: TextureRect = %Background
 @onready var page: Control = %Page
 @onready var layout: VBoxContainer = %Layout
+## The top row: the Menu button, beside the round visual (which GameScreenBase places over it). The status line
+## (round_label) floats just under the round visual (see _resize_page).
+@onready var header: HBoxContainer = %Header
 @onready var round_label: Label = %RoundLabel
 @onready var menu_button: Button = %MenuButton
 @onready var left_column: VBoxContainer = %LeftColumn
@@ -96,6 +102,7 @@ func _ready() -> void:
 	add_child(_summary_timer)
 	round_overlay.continue_requested.connect(_on_overlay_continue)
 	resized.connect(_resize_page)
+	round_tracker_changed.connect(_resize_page)   # the header row is as tall as the round visual
 	_resize_page()
 	turn_clock = TurnClock.attach(self, func() -> bool: return not is_animating())
 	# On a shared device the players pick one after another: a timeout is for the one picking now, not the ones
@@ -110,11 +117,23 @@ func _ready() -> void:
 func _resize_page() -> void:
 	if background == null or background.texture == null:
 		return
-	var bounds := FrameLayout.inner_rect(size, background.texture, 15)
+	var bounds := FrameLayout.inner_rect(size, 15)
 	page.position = bounds.position
 	page.size = bounds.size
 	layout.position = Vector2.ZERO
 	layout.size = bounds.size
+	# The round visual stands across the top centre and the header row is as tall as it. The status line floats
+	# just under it, across the same middle half: the scales stand low and the turn column is to the right of it,
+	# so it needs no row of its own (the turn column could not give one up).
+	header.custom_minimum_size.y = maxf(HEADER_HEIGHT, round_tracker_bottom() - bounds.position.y)
+	var tracker := screen_round_tracker()
+	var line_height := round_label.get_combined_minimum_size().y
+	if tracker != null and tracker.visible:
+		round_label.position = Vector2(tracker.position.x, round_tracker_bottom())
+		round_label.size = Vector2(tracker.size.x, line_height)
+	else:
+		round_label.position = Vector2(bounds.position.x, bounds.position.y)
+		round_label.size = Vector2(bounds.size.x, maxf(HEADER_HEIGHT, line_height))
 
 
 func bind(new_controller: GameController) -> void:
@@ -286,6 +305,13 @@ func _rank_of(seat: int) -> int:
 	return int(_rank_kinds[seat]) if seat >= 0 and seat < _rank_kinds.size() else RankBadge.Kind.NONE
 
 
+## The round visual: 14 rounds, in two sets of seven.
+func round_track() -> Vector2i:
+	if game == null:
+		return Vector2i.ZERO
+	return Vector2i(game.round_number, HeavyLoad13Game.TOTAL_ROUNDS)
+
+
 ## The player clicked through the summary: start the next round (only the host does this online).
 func round_summary_closed() -> void:
 	_summary_up = false
@@ -376,7 +402,8 @@ func _pick_visible(player: int) -> bool:
 func _refresh() -> void:
 	if game == null:
 		return
-	round_label.text = "Round %d / %d   •   Starting token: %s" % [game.round_number, HeavyLoad13Game.TOTAL_ROUNDS, _player_name(game.token)]
+	round_label.text = "Starting token: %s" % _player_name(game.token)   # the round is on the round visual
+	refresh_round_tracker()
 	_refresh_scales()
 	_refresh_roster()
 	_refresh_cover()

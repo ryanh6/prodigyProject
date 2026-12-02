@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/shared/backgrounds/newBackground.png" id="2"]
 
 [ext_resource type="PackedScene" path="res://games/middle_race/scenes/track_view.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/core/page_frame.gd" id="frame_script"]
 
 [node name="MiddleRaceScreen" type="Control"]
 layout_mode = 3
@@ -25,6 +26,16 @@ mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("frame_script")
 
 [node name="Page" type="Control" parent="."]
 layout_mode = 3

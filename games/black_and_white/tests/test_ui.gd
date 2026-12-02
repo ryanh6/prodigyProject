@@ -128,7 +128,7 @@ func run() -> void:
 	check(visible_tiles(s.left_hand) == 9 and visible_tiles(s.right_hand) == 9, "both sides show 9 tiles")
 
 	print("# layout: like Card Chess, tiles right under the characters")
-	var inner := FrameLayout.inner_rect(s.size, s.background.texture, BlackWhiteScreen.FRAME_PADDING)
+	var inner := FrameLayout.inner_rect(s.size, BlackWhiteScreen.FRAME_PADDING)
 	check(s.size == Vector2(1280, 720), "screen is 1280x720")
 	check(s.left_badge.icon.size.x >= 200 and s.right_badge.icon.size.x >= 200, "characters are big, like Card Chess (%d px)" % int(s.left_badge.icon.size.x))
 	var lp := s.left_panel.get_global_rect()
@@ -142,7 +142,7 @@ func run() -> void:
 	check(absf(lp.position.y - rp.position.y) < 3.0, "both panels line up")
 	var gap := s.my_slot.get_global_rect().position.x - lp.end.x
 	var gap2 := rp.position.x - s.opponent_slot.get_global_rect().end.x
-	check(gap > 60 and gap2 > 60, "the characters are spaced well apart, with the slots between (gaps %d and %d px)" % [int(gap), int(gap2)])
+	check(gap > 24 and gap2 > 24, "the characters are spaced apart, with the slots between (gaps %d and %d px)" % [int(gap), int(gap2)])
 	check(s.my_slot.get_global_rect().end.x <= s.opponent_slot.get_global_rect().position.x, "two slots side by side")
 	check(s.score_label.get_global_rect().end.y <= s.slots_box.get_global_rect().position.y, "score and status are above the slots")
 	var tile: TileView = s.left_hand.tile_for_number(4)
@@ -209,7 +209,7 @@ func run() -> void:
 	check(no_numbers_shown(s.right_hand) and visible_tiles(s.right_hand) == 8, "Player 1's tiles: colours only, one fewer (8 left)")
 	check(s.right_hand._rows[1].get_child(4).modulate.a < 0.5, "...the missing one is a black tile, at the end of the black row")
 	check(s.opponent_slot.has_tile() and s.opponent_slot.art.texture == TileArt.hidden(&"black") and not s.my_slot.has_tile(), "Player 1's slot holds a face-down black tile (colour only)")
-	check(s.status_label.text == "Round 1 of 9 - Player 1 placed a black tile. Player 2's turn", "status: " + s.status_label.text)
+	check(s.status_label.text == "Player 1 placed a black tile. Player 2's turn" and s.screen_round_tracker().visible and s.screen_round_tracker().current_round == 1 and s.screen_round_tracker().total_rounds == 9, "status: " + s.status_label.text)
 	await click_control(s.left_hand.tile_for_number(6))
 	await click_control(s.my_slot)
 	var summary: RoundSummaryScreen = main.round_summary_screen
@@ -254,11 +254,22 @@ func run() -> void:
 		await take_turn(t_first)
 		await take_turn(t_second)
 		await wait_until(func(): return summary.visible or s._cover == BlackWhiteScreen.Cover.MATCH, 8.0)
-		if summary.visible:
+		if summary.visible and s._cover != BlackWhiteScreen.Cover.MATCH:
 			await click_summary()
 	check(s.game.phase == BlackWhiteGame.Phase.MATCH_OVER and s.game.match_winner_id == 1, "Player 2 won the match (%s)" % str(s.game.wins))
-	check(s._cover == BlackWhiteScreen.Cover.MATCH and s.round_overlay.title_label.text == "Player 2 wins the match!", "match overlay: " + s.round_overlay.title_label.text)
-	await click_overlay()
+	var winners: WinnerScreen = main.winner_screen
+	await wait_until(func(): return summary.visible, 4.0)
+	check(summary.visible and not winners.visible and summary.title_label.text == "Final scores",
+		"the final round summary comes first: " + summary.title_label.text)
+	check(not s.round_overlay.visible, "no overlay over the table")
+	await click_summary()
+	await wait_until(func(): return winners.visible, 4.0)
+	check(winners.visible and winners.title_label.text == "Player 2 wins the match!", "winner screen: " + winners.title_label.text)
+	check(winners.shown.size() == 1 and winners.shown[0]["seat"] == 1 and winners.shown[0]["place"] == 0, "only the winner, with the gold wreath")
+	var line: String = (winners.shown[0]["place_label"] as Label).text
+	check(line.begins_with("1st") and line.ends_with("5 - %d" % s.game.wins[0]), "under the winner: " + line)
+	await wait_until(func(): return winners.is_ready_to_continue(), 6.0)
+	await click_control(winners)
 	await wait(0.2)
 	check(main.title_screen.visible and main.game_screen == null, "clicking returns to the title screen")
 
@@ -286,7 +297,7 @@ func run() -> void:
 	await wait(0.2)
 	check(not s.history.visible, "no history strip")
 	check(s.score_label.visible and s.score_label.text == "Score 0 - 0", "the score is still shown: " + s.score_label.text)
-	inner = FrameLayout.inner_rect(s.size, s.background.texture, BlackWhiteScreen.FRAME_PADDING)
+	inner = FrameLayout.inner_rect(s.size, BlackWhiteScreen.FRAME_PADDING)
 	check(inner.grow(3).encloses(s.left_panel.get_global_rect()) and inner.grow(3).encloses(s.right_panel.get_global_rect()), "layout still fits the frame")
 	await click_control(s.left_hand.tile_for_number(5))
 	await click_control(s.my_slot)
@@ -314,7 +325,7 @@ func run() -> void:
 	check(absf(lp.position.y - rp.position.y) < 4.0 and lp.end.x <= rp.position.x, "side by side at the bottom")
 	check(lp.position.y > s.slots_box.get_global_rect().end.y - 1.0, "below the two slots")
 	check(view.encloses(lp) and view.encloses(rp), "everything is on screen")
-	inner = FrameLayout.inner_rect(s.size, s.background.texture, BlackWhiteScreen.FRAME_PADDING)
+	inner = FrameLayout.inner_rect(s.size, BlackWhiteScreen.FRAME_PADDING)
 	check(inner.grow(3).encloses(lp) and inner.grow(3).encloses(rp), "inside the frame")
 	check(tucked_under(s.left_panel), "tiles still tucked under the character")
 	check(s.left_hand._rows[0].get_child_count() == 4 and s.left_hand._rows[1].get_child_count() == 5, "still 4 white and 5 black")

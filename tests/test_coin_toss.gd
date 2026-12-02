@@ -26,6 +26,14 @@ func run() -> void:
 	await overlay.toss([PlayerInfo.icon_at(0), PlayerInfo.icon_at(1)], 0, "Player 1 goes first!")
 	check(not overlay.visible, "...so toss returns at once and nothing shows")
 
+	print("# every animal has a gold coin face")
+	var missing := []
+	for index in PlayerInfo.ICON_PATHS.size():
+		if PlayerInfo.coin_face(PlayerInfo.icon_at(index)) == null:
+			missing.append(PlayerInfo.ICON_PATHS[index].get_file())
+	check(missing.is_empty(), "all %d animals have one %s" % [PlayerInfo.ICON_PATHS.size(), missing])
+	check(PlayerInfo.coin_face(PlayerInfo.disc(Color.RED)) == null, "a coloured disc has none (it gets a plain face)")
+
 	print("# a toss")
 	CoinTossOverlay.enabled = true
 	Motion.speed_scale = 6.0
@@ -42,12 +50,29 @@ func run() -> void:
 	await process_frame
 	var coin_middle := overlay.coin.get_global_rect().get_center().x
 	check(absf(coin_middle - page.size.x / 2.0) < 2.0, "the coin is in the middle of the screen, under the title (at %.0f)" % coin_middle)
+	var stage_rect: Rect2 = overlay._stage.get_global_rect()
+	check(overlay.coin.get_global_rect().position.y >= stage_rect.end.y, "the coin starts below the floor's front edge (hidden)")
+	check(overlay.coin.shown_face() == 1, "...with the winner's face up, as it will land")
+	var highest := INF
+	var lowest_shadow := 1.0
 	while not overlay._landed and not done[0]:
-		seen[overlay.face.texture] = true
+		seen[overlay.coin.shown_texture()] = true
+		highest = minf(highest, overlay.coin.get_global_rect().position.y)
+		lowest_shadow = minf(lowest_shadow, overlay._shadow.modulate.a)
 		await process_frame
 	check(seen.has(faces[0]) and seen.has(faces[1]), "the coin shows both players' animals as it turns")
-	check(overlay.face.texture == faces[1], "it lands on the winner's animal")
-	await create_timer(0.3).timeout
+	check(highest > stage_rect.position.y, "at the top of its rise it stays inside the stage")
+	check(lowest_shadow < 0.4, "its shadow fades while it is high up")
+	check(overlay.coin.shown_texture() == faces[1], "it lands on the winner's animal")
+	check(overlay.coin.shown_art() != null and overlay.coin.shown_art() == PlayerInfo.coin_face(faces[1]), "...showing the winner's gold coin face")
+	check(is_equal_approx(fposmod(overlay.coin.turn, 360.0), fposmod(TossCoin.rest_turn(1), 360.0)), "lying flat on the floor")
+	var frames_waited := 0
+	while frames_waited < 120 and not (is_equal_approx(overlay.coin.turn, 180.0) and overlay.coin.scale.x > 1.05):
+		await process_frame
+		frames_waited += 1
+	check(is_equal_approx(overlay.coin.turn, 180.0) and overlay.coin.scale.x > 1.05,
+		"then it stands back up, face-on and larger, showing the winner's face")
+	check(overlay.coin.get_global_rect().position.y > overlay._stage.get_global_rect().position.y, "...still inside the stage")
 	check(overlay.result_label.text == "Player 2 places first!" and overlay.result_label.modulate.a > 0.5, "then it says the result")
 	var waited := 0.0
 	while not done[0] and waited < 5.0:
@@ -73,7 +98,8 @@ func run() -> void:
 		await create_timer(0.05).timeout
 		waited += 0.05
 	check(done[0], "closed well before the hold was over (%.2fs)" % waited)
-	check(overlay.face.texture == faces[0], "this time it landed on the other animal")
+	check(overlay.coin.shown_texture() == faces[0], "this time it landed on the other animal")
+	check(is_equal_approx(overlay.coin.turn, 0.0), "...and stood up to show it")
 
 	print("# both games have one")
 	for scene_path in ["res://games/card_chess/scenes/game_screen.tscn", "res://games/black_and_white/scenes/game_screen.tscn"]:

@@ -43,15 +43,18 @@ const NAME_HEIGHT: float = 32.0
 const ICON_LANDSCAPE: float = 220.0
 const ICON_PORTRAIT: float = 170.0
 const ICON_MIN: float = 140.0
-const TILE_GAP: float = 6.0
-## Portrait is narrow: the two hands share the width, so the tiles sit a little closer.
-const TILE_GAP_SMALL: float = 4.0
+## The tiles of a hand sit almost touching, so they read as one bold row.
+const TILE_GAP: float = 2.0
+const TILE_GAP_SMALL: float = 2.0
 ## Every tile of a hand is on one line: 4 white, then 5 black.
 const TILES_IN_ROW: float = 9.0
 const PANEL_SPACING: float = 8.0
-## The middle column (score, status, history, the two slots) in landscape.
-const CENTER_WIDTH: float = 330.0
-const SIDE_GAP: float = 40.0
+## The middle column (score, status, history, the two slots) in landscape: at least this wide, wider only when the
+## slots need it. Kept narrow, with small side gaps, so the hands get as much width (bigger tiles) as possible.
+const CENTER_WIDTH: float = 290.0
+const SIDE_GAP: float = 18.0
+## Space between the two slots (board_view.tscn).
+const SLOT_SEPARATION: float = 20.0
 const PORTRAIT_PANEL_GAP: float = 16.0
 
 ## What the big overlay is currently saying.
@@ -323,6 +326,7 @@ func _sync_all(instant: bool = false) -> void:
 	ladder_label.visible = game.is_three_player()
 	ladder_label.text = _ladder_text()
 	status_label.text = _status_text()
+	refresh_round_tracker()
 	history.visible = game.settings.get_bool(&"show_round_history")
 	history.show_history(game, _left_id, _view_id >= 0 or _watching(), _watching())
 
@@ -344,12 +348,11 @@ func _sync_selection_visuals() -> void:
 
 
 func _status_text() -> String:
-	var prefix := "Round %d of %d - " % [game.round_number, BlackWhiteGame.TILE_COUNT]
 	match game.phase:
 		BlackWhiteGame.Phase.PLACING:
-			return prefix + _turn_text()
+			return _turn_text()   # the round itself is on the round visual
 		BlackWhiteGame.Phase.ROUND_OVER:
-			return prefix + _round_result_text()
+			return _round_result_text()
 		BlackWhiteGame.Phase.MATCH_DONE:
 			return _duel_title()
 		BlackWhiteGame.Phase.MATCH_OVER:
@@ -458,6 +461,13 @@ func _summary_entries() -> Array:
 	return entries
 
 
+## The round visual: up to nine rounds, one per tile (a majority can end the match sooner).
+func round_track() -> Vector2i:
+	if game == null:
+		return Vector2i.ZERO
+	return Vector2i(game.round_number, BlackWhiteGame.TILE_COUNT)
+
+
 ## The player clicked through the summary: start the next round (only the host does this online).
 func round_summary_closed() -> void:
 	_summary_up = false
@@ -466,8 +476,23 @@ func round_summary_closed() -> void:
 		controller.submit({"type": "next_round"})
 
 
+## The match is over. With a winner: the final round summary, then (a click) the winner screen, the winner alone in the centre with the gold wreath (a
+## click there leaves). A draw has no one to crown, so it keeps the overlay over the table.
 func _show_match_result() -> void:
+	if _cover == Cover.MATCH:
+		return   # already shown (a resync after the end)
 	_set_cover(Cover.MATCH)
+	if game.match_winner_id != -1:
+		var seat: int = game.match_winner_id   # a seat (with two players, the same as the side)
+		var detail_line: String
+		if game.is_three_player():
+			detail_line = "1st  ·  %d wins in a row" % game.streak
+		else:
+			detail_line = "1st  ·  %d - %d" % [game.players[seat].wins, game.players[1 - seat].wins]
+		# The final round's summary first (the score before it, then the final one), then the winner alone.
+		request_winner.emit({"icon": controller.look.icon(seat), "detail": detail_line}, seat, _match_result_text(),
+			_summary_entries())
+		return
 	var detail := "Final score %d - %d" % [game.players[_left_id].wins, game.players[_right_id].wins]
 	if game.is_three_player():
 		detail = "Two matches in a row (%d matches played)." % game.matches.size()
@@ -656,7 +681,7 @@ func _apply_layout() -> void:
 		return
 
 	var portrait := size.y > size.x * 1.15
-	var inner := FrameLayout.inner_rect(size, background.texture, FRAME_PADDING)
+	var inner := FrameLayout.inner_rect(size, FRAME_PADDING)
 
 	margin.add_theme_constant_override("margin_left", roundi(inner.position.x))
 	margin.add_theme_constant_override("margin_top", roundi(inner.position.y))
@@ -729,7 +754,8 @@ func _apply_sizes(inner: Rect2) -> void:
 		layout_gap = clampf((inner.size.y - content) / 2.0, 12.0, 64.0)
 		center_width = inner.size.x
 	else:
-		center_width = CENTER_WIDTH
+		slot_height = clampf(inner.size.y * 0.23, 110.0, 200.0)   # the slots keep their size; the tiles shrank to fit one row
+		center_width = maxf(CENTER_WIDTH, 2.0 * (slot_height * TileArt.ASPECT + 16.0) + SLOT_SEPARATION)
 		layout_gap = SIDE_GAP
 		var panel_width := (inner.size.x - center_width - 2.0 * layout_gap) / 2.0
 		tile_width = (panel_width - tile_gap * (TILES_IN_ROW - 1)) / TILES_IN_ROW
@@ -740,7 +766,6 @@ func _apply_sizes(inner: Rect2) -> void:
 			tile_width = tile_height * TileArt.ASPECT
 			spare = ICON_MIN
 		icon_size = clampf(spare - 8.0, ICON_MIN, ICON_LANDSCAPE)
-		slot_height = clampf(inner.size.y * 0.23, 110.0, 200.0)   # the slots keep their size; the tiles shrank to fit one row
 
 	# Whole pixels, rounded down: the layout rounds minimum sizes up, which would
 	# otherwise push the row of nine a few pixels past its space.

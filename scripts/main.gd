@@ -36,6 +36,8 @@ var _showing_results: bool = false   # the summary screen is showing the end-of-
 ## The end-of-match results, kept for the winner screen that follows the final summary.
 var _results_entries: Array = []
 var _results_title: String = ""
+## request_winner: the winner shown alone after the final summary ({} = the podium of the top three instead).
+var _lone_winner: Dictionary = {}
 ## Rolled when a game's lobby opens (-1: none yet). The lobby shows each seat's animal from it, and the match or room
 ## started from that lobby uses it, so the animal you see in the lobby is the one you play as.
 var _lobby_seed: int = -1
@@ -519,6 +521,7 @@ func _on_match_started() -> void:
 	game_screen.request_leave.connect(_leave_match)
 	game_screen.request_round_summary.connect(_show_round_summary)
 	game_screen.request_match_results.connect(_show_match_results)
+	game_screen.request_winner.connect(_show_lone_winner)
 	pause_screen.set_online(controller.is_online() or controller is BotController)   # bots keep playing, so it can't say PAUSED
 	screens.hide_overlays()
 	# Online matches start from the Play Online screen and slide in sideways; a local game
@@ -540,7 +543,9 @@ func _show_round_summary(entries: Array, round_number: int = 0) -> void:
 	_summary_serial += 1
 	_summary_close_pending = false
 	_showing_results = false
-	round_summary_screen.show_scores(controller.look.background(), entries, round_number)
+	var track := game_screen.round_track()
+	round_summary_screen.show_scores(controller.look.background(), entries, round_number, "",
+		RoundSummaryScreen.CONTINUE_HINT, Vector2i(round_number, track.y) if round_number > 0 else Vector2i.ZERO)
 	# Online, only the host (Player 1) continues; everyone else is told to wait.
 	round_summary_screen.set_can_continue(controller.may_continue_summary(),
 		"Waiting for %s to continue..." % PlayerInfo.display_name(0))
@@ -564,8 +569,9 @@ func _show_match_results(entries: Array, title: String) -> void:
 	_summary_close_pending = false
 	_results_entries = entries
 	_results_title = title
+	_lone_winner = {}
 	round_summary_screen.show_scores(controller.look.background(), entries, 0, FINAL_SUMMARY_TITLE,
-		RoundSummaryScreen.CONTINUE_HINT)
+		RoundSummaryScreen.CONTINUE_HINT, game_screen.round_track())
 	screens.hide_overlays()
 	screens.show_screen(ROUND_SUMMARY_SCREEN, ScreenManager.Slide.LEFT)
 
@@ -575,7 +581,25 @@ func _show_winners() -> void:
 	_showing_results = false
 	var you := controller.local_player_id if controller != null else -1
 	var background: Texture2D = controller.look.background() if controller != null else null
-	winner_screen.show_winners(background, _results_entries, _results_title, you)
+	if _lone_winner.is_empty():
+		winner_screen.show_winners(background, _results_entries, _results_title, you)
+	else:
+		winner_screen.show_winner(background, _lone_winner["entry"], _results_title, _lone_winner["seat"], you)
+	screens.show_screen(WINNER_SCREEN, ScreenManager.Slide.LEFT)
+
+
+## The winner alone (GameScreenBase.request_winner): after the final summary when the game sent its entries,
+## otherwise straight from the game screen.
+func _show_lone_winner(entry: Dictionary, seat: int, title: String, summary_entries: Array = []) -> void:
+	if game_screen == null or controller == null:
+		return
+	if not summary_entries.is_empty():
+		_show_match_results(summary_entries, title)
+		_lone_winner = {"entry": entry, "seat": seat}   # a click on the summary brings it (_show_winners)
+		return
+	_showing_results = false
+	winner_screen.show_winner(controller.look.background(), entry, title, seat, controller.local_player_id)
+	screens.hide_overlays()
 	screens.show_screen(WINNER_SCREEN, ScreenManager.Slide.LEFT)
 
 

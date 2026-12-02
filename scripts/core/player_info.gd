@@ -86,6 +86,18 @@ static func icon_at(index: int) -> Texture2D:
 	return load(ICON_PATHS[index]) as Texture2D
 
 
+## The gold coin face made for the animal `icon` shows (assets/shared/coin_faces/<animal>-coin-face.png, a flat-topped
+## sixteen-sided coin with its rim): the coin toss (TossCoin) shows these. Null for a texture that is not one of the
+## animals (a coloured disc).
+static func coin_face(icon: Texture2D) -> Texture2D:
+	if icon == null:
+		return null
+	var index := ICON_PATHS.find(icon.resource_path)
+	if index < 0:
+		return null
+	return load("res://assets/shared/coin_faces/%s-coin-face.png" % ICON_PATHS[index].get_file().get_basename()) as Texture2D
+
+
 ## Icon for a player when there is no match to roll one for (tests, previews):
 ## the animals in order, then coloured discs.
 static func icon(player_id: int) -> Texture2D:

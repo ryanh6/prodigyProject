@@ -11,7 +11,12 @@ extends Control
 ##       "name" is optional, PlayerInfo's name otherwise). Ranked like the summary (RoundSummaryScreen.ranks_for),
 ##       ties share a place, its size and its wreath ("1st, 1st, 3rd"), as RankBadge does.
 ##
-## Main shows it after the end-of-match summary (GameScreenBase.request_match_results). It builds its own children.
+##   winner_screen.show_winner(background, entry, title, seat, you_seat)
+##       Only the winner, alone in the centre with the gold wreath (a two-player game, where a podium of two says
+##       little). entry: {"icon", "name" (optional), "detail" (optional: the line under the name, "1st" otherwise)}.
+##
+## Main shows it after the end-of-match summary (GameScreenBase.request_match_results), or straight away for
+## GameScreenBase.request_winner. It builds its own children.
 
 signal continue_requested
 
@@ -53,16 +58,7 @@ func _ready() -> void:
 
 ## Fills the screen and starts its animation.
 func show_winners(background_texture: Texture2D, entries: Array, title: String, you_seat: int = -1) -> void:
-	background.texture = background_texture
-	title_label.text = title
-	hint_label.text = HINT
-	hint_label.modulate.a = 0.0
-	_stop()
-	for child in podium.get_children():
-		podium.remove_child(child)
-		child.queue_free()
-	shown.clear()
-
+	_reset(background_texture, title)
 	var scores: Array = []
 	var recency: Array = []
 	for entry in entries:
@@ -80,6 +76,26 @@ func show_winners(background_texture: Texture2D, entries: Array, title: String, 
 		shown.append(_make_column(entries[seat], seat, place, you_seat))
 	_fit()
 	_start()
+
+
+## Fills the screen with the winner alone, centred, wearing the gold wreath, and starts its animation.
+func show_winner(background_texture: Texture2D, entry: Dictionary, title: String, seat: int, you_seat: int = -1) -> void:
+	_reset(background_texture, title)
+	shown.append(_make_column(entry, seat, 0, you_seat))
+	_fit()
+	_start()
+
+
+func _reset(background_texture: Texture2D, title: String) -> void:
+	background.texture = background_texture
+	title_label.text = title
+	hint_label.text = HINT
+	hint_label.modulate.a = 0.0
+	_stop()
+	for child in podium.get_children():
+		podium.remove_child(child)
+		child.queue_free()
+	shown.clear()
 
 
 ## Each seat's place, 0 = first: tied players share a place and the places after them are skipped (as RankBadge).
@@ -150,7 +166,9 @@ func _make_column(entry: Dictionary, seat: int, place: int, you_seat: int) -> Di
 	var name_label := _label(player_name, Color.WHITE)
 	column.add_child(name_label)
 	var line := PLACE_NAMES[place]
-	if bool(entry.get("show_score", true)):
+	if entry.has("detail"):
+		line = str(entry["detail"])
+	elif bool(entry.get("show_score", true)):
 		line += "  ·  %d pts" % int(entry.get("score", 0))
 	var place_label := _label(line, PLACE_COLORS[place])
 	column.add_child(place_label)
@@ -219,6 +237,9 @@ func _build() -> void:
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	var frame := PageFrame.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(frame)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.35)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

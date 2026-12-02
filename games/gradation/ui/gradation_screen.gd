@@ -360,6 +360,7 @@ func _sync_all(instant: bool = false) -> void:
 	ladder_label.visible = game.is_three_player()
 	ladder_label.text = _ladder_text()
 	status_label.text = _status_text()
+	refresh_round_tracker()
 	history.visible = game.settings.get_bool(&"show_round_history")
 	history.show_history(game, _left_id)
 
@@ -380,12 +381,11 @@ func _sync_selection_visuals() -> void:
 func _status_text() -> String:
 	if game.phase == GradationGame.Phase.NUMBERING:
 		return "Numbering the tiles..."
-	var prefix := "Round %d of %d - " % [game.round_number, GradationGame.TILE_COUNT]
 	match game.phase:
 		GradationGame.Phase.PLACING:
-			return prefix + _turn_text()
+			return _turn_text()   # the round itself is on the round visual
 		GradationGame.Phase.ROUND_OVER:
-			return prefix + _round_result_text()
+			return _round_result_text()
 		GradationGame.Phase.MATCH_DONE:
 			return _duel_title()
 		GradationGame.Phase.MATCH_OVER:
@@ -492,6 +492,13 @@ func _summary_entries() -> Array:
 		var won_now := 1 if game.last_winner_id == player_id else 0
 		entries.append({"icon": _icon_for(player_id), "score": score, "previous_score": score - won_now})
 	return entries
+
+
+## The round visual: up to seven rounds, one per tile (a majority can end the match sooner).
+func round_track() -> Vector2i:
+	if game == null:
+		return Vector2i.ZERO
+	return Vector2i(game.round_number, GradationGame.TILE_COUNT)
 
 
 func round_summary_closed() -> void:
@@ -694,7 +701,7 @@ func _apply_layout() -> void:
 	if size.x < 1.0 or background == null:
 		return
 	var portrait := size.y > size.x * 1.15
-	var inner := FrameLayout.inner_rect(size, background.texture, FRAME_PADDING)
+	var inner := FrameLayout.inner_rect(size, FRAME_PADDING)
 	margin.add_theme_constant_override("margin_left", roundi(inner.position.x))
 	margin.add_theme_constant_override("margin_top", roundi(inner.position.y))
 	margin.add_theme_constant_override("margin_right", roundi(size.x - inner.end.x))

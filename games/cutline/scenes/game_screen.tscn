@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://games/cutline/scenes/bid_panel.tscn" id="5_bid"]
 [ext_resource type="PackedScene" path="res://games/cutline/scenes/order_panel.tscn" id="6_order"]
 [ext_resource type="PackedScene" path="res://scenes/core/player_strip.tscn" id="7_roster"]
+[ext_resource type="Script" path="res://scripts/core/page_frame.gd" id="frame_script"]
+[ext_resource type="PackedScene" path="res://scenes/core/round_tracker.tscn" id="round_tracker_scene"]
 
 [node name="CutlineScreen" type="Control"]
 layout_mode = 3
@@ -28,6 +30,16 @@ texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("frame_script")
+
 [node name="Page" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 3
@@ -41,25 +53,15 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Header" type="HBoxContainer" parent="Page/Layout"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="RoundLabel" type="Label" parent="Page/Layout/Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Round 1 of 4"
-vertical_alignment = 1
-
-[node name="StatusLabel" type="Label" parent="Page/Layout/Header"]
-unique_name_in_owner = true
+[node name="HeaderSpace" type="Control" parent="Page/Layout/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
-vertical_alignment = 1
+mouse_filter = 2
 
 [node name="MenuButton" type="Button" parent="Page/Layout/Header"]
 unique_name_in_owner = true
@@ -67,6 +69,28 @@ custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 focus_mode = 0
 text = "Menu"
+
+[node name="StatusRow" type="HBoxContainer" parent="Page/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RoundLabel" type="Label" parent="Page/Layout/StatusRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Round 1 of 4"
+vertical_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="Page/Layout/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Groups" type="VBoxContainer" parent="Page/Layout"]
 unique_name_in_owner = true
@@ -94,3 +118,6 @@ layout_mode = 2
 [node name="Roster" parent="Page/Layout" instance=ExtResource("7_roster")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="RoundTracker" parent="." instance=ExtResource("round_tracker_scene")]
+unique_name_in_owner = true

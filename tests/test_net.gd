@@ -138,7 +138,7 @@ func run() -> void:
 	check(s.game.sequence == 5, "five accepted commands (got %d)" % s.game.sequence)
 	var summary: RoundSummaryScreen = main.round_summary_screen
 	check(await wait_until(func(): return summary.visible, 10.0), "round summary shown on this peer")
-	check(summary.title_label.text == "Round 1" and summary.seats.size() == 2, "it is the Round 1 summary for two players")
+	check(summary.round_tracker.current_round == 1 and summary.seats.size() == 2, "it is the Round 1 summary for two players")
 	var expected := "You win the round!" if role == "host" else "Player 1 wins the round!"
 	check(s.status_label.text == expected, "status text: '%s'" % s.status_label.text)
 	check(s.score_label.text == ("Score 1 - 0" if role == "host" else "Score 0 - 1"), "score shown from my side: " + s.score_label.text)

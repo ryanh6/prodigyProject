@@ -1,6 +1,7 @@
 class_name RoundSummaryScreen
 extends Control
-## The screen shown between rounds: the match background, a "Round N" title, and every player as
+## The screen shown between rounds: the match background, the round visual (RoundTracker) at the top (or a
+## "Round N" title for a game with no fixed number of rounds), and every player as
 ## just their icon with their score on its corner (ScoreStyle), ranked (1st top left ... last bottom right,
 ## ties going to the lower seat number), and "Click anywhere to continue". With only two players
 ## (the 1v1 games) nobody is re-ordered: the icons stay in the order the game gave them. Games ask for it
@@ -55,11 +56,21 @@ const END_PAUSE := 0.3
 const MAX_UNRANKED_PLAYERS := 2
 ## Room kept free above (the title) and below (the hint) the seats. Big rosters shrink to fit.
 const TOP_RESERVE := 96.0
+## Extra room kept above the seats when the round visual (RoundTracker) stands under a title (the end-of-match
+## results name the winner there).
+const TRACKER_RESERVE := 94.0
+## Between rounds the round visual takes the title's place at the top: this far down the page, and the room kept
+## above the seats for it.
+const TRACKER_ONLY_TOP := 10.0
+const TRACKER_ONLY_RESERVE := 108.0
+## Under a title it stands this far down the page.
+const TRACKER_UNDER_TITLE_TOP := 90.0
 const MIN_SEAT_SCALE := 0.3
 
 @onready var background: TextureRect = %Background
 @onready var page: Control = %Page
 @onready var title_label: Label = %TitleLabel
+@onready var round_tracker: RoundTracker = %RoundTracker
 @onready var seat_layer: Control = %SeatLayer
 @onready var hint_label: Label = %HintLabel
 
@@ -95,12 +106,16 @@ func _ready() -> void:
 ## `entries`: one Dictionary per player, in seat order (for a 1v1 game: in the order the icons
 ## should stand, left to right): {"icon": Texture2D, "score": int,
 ## "previous_score": int (optional: the score before this round; defaults to "score")}.
-## `round_number`: the round that just finished (0 hides the title).
-## `title` replaces the "Round N" title when it is not empty (the end-of-match results use it to
-## name the winner); `hint` replaces "Click anywhere to continue" (the results say "...to leave").
+## `round_number`: the round that just finished: the "Round N" title of a game with no round visual (0 hides it).
+## `title`, when not empty, is shown at the top whatever the round (the end-of-match results use it to name the
+## winner); `hint` replaces "Click anywhere to continue" (the results say "...to leave").
+## `round_track` shows the round visual (GameScreenBase.round_track): x the current round, y the number of rounds
+## in the match. It takes the place of the "Round N" title at the top, or stands under `title`. Vector2i.ZERO (a
+## match with no fixed number of rounds) shows none, and the "Round N" title is used instead.
 func show_scores(background_texture: Texture2D, entries: Array, round_number: int = 0,
-		title: String = "", hint: String = CONTINUE_HINT) -> void:
+		title: String = "", hint: String = CONTINUE_HINT, round_track: Vector2i = Vector2i.ZERO) -> void:
 	background.texture = background_texture
+	round_tracker.set_rounds(round_track.y, round_track.x)
 	_continue_hint = hint
 	set_can_continue(true)
 	# A new summary replaces whatever was showing, even one still animating.
@@ -138,9 +153,12 @@ func show_scores(background_texture: Texture2D, entries: Array, round_number: in
 		_new_ranks = ranks_for(_new_scores, _new_recency)
 	if title != "":
 		title_label.text = title
+	elif round_tracker.visible:
+		title_label.text = ""   # the round visual says which round it is
 	else:
 		title_label.text = "Round %d" % round_number if round_number > 0 else ""
 	title_label.visible = title_label.text != ""
+	_place_tracker()
 	_stop_animation()
 	_resize_page()
 	_build_seats()
@@ -202,7 +220,7 @@ func _gui_input(event: InputEvent) -> void:
 func _resize_page() -> void:
 	if background == null or background.texture == null:
 		return
-	var bounds := FrameLayout.inner_rect(size, background.texture, 15)
+	var bounds := FrameLayout.inner_rect(size, 15)
 	page.position = bounds.position
 	page.size = bounds.size
 	if not _entries.is_empty() and not seats.is_empty():
@@ -217,12 +235,28 @@ func _resize_page() -> void:
 
 # --- Layout ---------------------------------------------------------------------------------
 
+## Room kept free above the seats: the title, the round visual, or the title with the round visual under it.
+func top_reserve() -> float:
+	var tracker_shown := round_tracker != null and round_tracker.visible
+	if tracker_shown and not title_label.visible:
+		return TRACKER_ONLY_RESERVE
+	return TOP_RESERVE + (TRACKER_RESERVE if tracker_shown else 0.0)
+
+
+## The round visual stands at the very top when there is no title, under the title when there is one.
+func _place_tracker() -> void:
+	var top := TRACKER_UNDER_TITLE_TOP if title_label.visible else TRACKER_ONLY_TOP
+	var height := round_tracker.offset_bottom - round_tracker.offset_top
+	round_tracker.offset_top = top
+	round_tracker.offset_bottom = top + height
+
+
 ## How much the seats are scaled down so every row fits between the title and the hint (1.0 for
 ## the usual handful of players; a 13-player race needs less).
 func seat_scale(count: int) -> float:
 	if count <= 0 or page.size.x <= 0.0:
 		return 1.0
-	var available := page.size.y - 2.0 * TOP_RESERVE
+	var available := page.size.y - top_reserve() - TOP_RESERVE
 	var scale_now := 1.0
 	while scale_now > MIN_SEAT_SCALE:
 		var per_row_max := maxi(1, int((page.size.x + _seat_gap * scale_now) / ((_seat_size.x + _seat_gap) * scale_now)))
@@ -265,7 +299,7 @@ func slot_positions(count: int) -> Array[Vector2]:
 	var per_row_max := maxi(1, int((page.size.x + gap) / (seat_w + gap)))
 	var sizes := row_sizes(count, per_row_max)
 	var block_height := sizes.size() * seat_h + (sizes.size() - 1) * row_gap
-	var top := (page.size.y - block_height) / 2.0
+	var top := top_reserve() + (page.size.y - top_reserve() - TOP_RESERVE - block_height) / 2.0
 	for row in sizes.size():
 		var row_width := sizes[row] * seat_w + (sizes[row] - 1) * gap
 		var left := (page.size.x - row_width) / 2.0

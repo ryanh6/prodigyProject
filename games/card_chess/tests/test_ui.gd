@@ -101,7 +101,7 @@ func run() -> void:
 	var group := screen.left_panel.get_global_rect().merge(screen.right_panel.get_global_rect()).merge(screen.board_view.get_global_rect())
 	check(inner.grow(2).encloses(group), "panels + board are inside the frame (%s in %s)" % [str(group), str(inner)])
 	check(screen.size == Vector2(1280, 720), "screen is 1280x720 (got %s)" % str(screen.size))
-	check(screen.board_view.size.y < 440 and screen.board_view.size.y > 340, "board is about 400px, not 515: %s" % str(screen.board_view.size))
+	check(screen.board_view.size.y < 440 and screen.board_view.size.y > 280, "board is about 300-400px (the round visual takes a row at the top), not 515: %s" % str(screen.board_view.size))
 	check(screen.waiting_card_view.size.y >= 150, "waiting card is bigger: %s" % str(screen.waiting_card_view.size))
 	var gap_left: float = screen.board_view.global_position.x - screen.left_panel.get_global_rect().end.x
 	check(gap_left < 120, "characters are close to the board (gap %d px)" % int(gap_left))
@@ -180,7 +180,7 @@ func run() -> void:
 	await wait(CardChessScreen.SUMMARY_DELAY + 0.3)
 	var summary: RoundSummaryScreen = main.round_summary_screen
 	check(summary.visible and not screen.round_overlay.visible, "the round summary is showing (no result overlay)")
-	check(summary.title_label.text == "Round 1", "summary title: " + summary.title_label.text)
+	check(not summary.title_label.visible and summary.round_tracker.current_round == 1, "the summary shows round 1 on the round visual, with no title")
 	check(summary.seats.size() == 2 and summary.seats[0].icon.texture == main.controller.look.icon(0), "both icons shown, Player 1 (the left panel) first")
 	var guard := 0
 	while not summary.is_ready_to_continue() and guard < 200:   # the summary's own animation

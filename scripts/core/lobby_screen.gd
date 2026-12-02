@@ -46,6 +46,8 @@ signal request_profile(profile: Dictionary)
 const PANEL_SCENE: PackedScene = preload("res://scenes/core/player_panel.tscn")
 const READY_COLOR := Color(0.55, 0.9, 0.55)
 const NOT_READY_COLOR := Color(0.7, 0.7, 0.72)
+## Room kept between the gold margin border (PageFrame) and the page's buttons.
+const FRAME_PADDING := 12.0
 ## The title's size on the plain lobby, and the smaller size it takes while a room (and its code) is shown.
 const TITLE_SIZE := 84
 const ROOM_TITLE_SIZE := 52
@@ -122,6 +124,7 @@ var _picked_icon: int = -1
 @onready var players_box: VBoxContainer = %PlayersBox
 @onready var players_caption: Label = %PlayersCaption
 @onready var players_row: HBoxContainer = %PlayersRow
+@onready var page_margin: MarginContainer = $Margin
 
 
 func _ready() -> void:
@@ -152,6 +155,8 @@ func _ready() -> void:
 	players_row.resized.connect(_fit_players)
 	center.minimum_size_changed.connect(_place_center)
 	%CenterRow.resized.connect(_place_center)
+	resized.connect(_fit_to_frame)
+	_fit_to_frame()
 	_build_profile_editor()
 	_refresh_actions()
 
@@ -360,6 +365,15 @@ func _is_ready(seat: int) -> bool:
 
 
 ## Centres the title and buttons on `_content_x` of the page, keeping them wholly on it.
+## Keeps the page inside the gold margin border (PageFrame), which is fitted to the window.
+func _fit_to_frame() -> void:
+	var inner := FrameLayout.inner_rect(size, FRAME_PADDING)
+	page_margin.add_theme_constant_override("margin_left", roundi(inner.position.x))
+	page_margin.add_theme_constant_override("margin_top", roundi(inner.position.y))
+	page_margin.add_theme_constant_override("margin_right", roundi(size.x - inner.end.x))
+	page_margin.add_theme_constant_override("margin_bottom", roundi(size.y - inner.end.y))
+
+
 func _place_center() -> void:
 	if not is_node_ready():
 		return
