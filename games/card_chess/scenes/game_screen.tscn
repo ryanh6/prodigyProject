@@ -98,6 +98,7 @@ horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="Margin/Layout/Center/Header/InfoBox"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.17, 0.1, 0.05, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 0.85)

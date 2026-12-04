@@ -426,12 +426,11 @@ func _status_text(_mine: bool) -> String:
 	return ""
 
 
-## The status line, in its own row under the round visual. With eight players the page is full, so the row is
-## only there when it has something to say: not while cards are placed (whose turn it is shows on the roster),
-## and not while the bid or order panel is open (the panel says the same).
+## The status line, in its own row under the round visual. Its text is still kept up to date, but the row is
+## never shown: the screen has no instruction text at the top.
 func _set_status(text: String) -> void:
 	status_label.text = text
-	status_row.visible = text != "" and not (bid_panel.visible or order_panel.visible)
+	status_row.visible = false   # no instruction text at the top of the screen
 
 
 ## Whose hand to show: this device's own player, or on a shared device whoever is up. (Never shown to a

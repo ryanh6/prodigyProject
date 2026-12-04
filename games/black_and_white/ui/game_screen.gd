@@ -726,10 +726,10 @@ func _move_to(node: Control, new_parent: Node) -> void:
 		node.reparent(new_parent, false)
 
 
-## Height of the score, status and (if shown) history, for fitting things in portrait.
+## Height of the score and (if shown) history, for fitting things in portrait.
 func _info_height() -> float:
 	var shown := game == null or game.settings.get_bool(&"show_round_history")
-	return 32.0 + 56.0 + (44.0 if shown else 0.0)
+	return 32.0 + (44.0 if shown else 0.0)
 
 
 ## Sizes everything so it fits inside the frame: tiles are as big as the width allows,

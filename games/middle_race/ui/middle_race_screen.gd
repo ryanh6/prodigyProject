@@ -405,7 +405,7 @@ func _refresh() -> void:
 	_draft_row.get_parent().visible = _race.drafting
 	_stage.visible = not _race.drafting
 	_track.visible = not _race.drafting
-	_detail.visible = _race.drafting or _race.complete
+	_detail.visible = false   # no instruction text over the track
 	_fit_track()
 	_track.refresh()
 	var actor := _race.action_player()

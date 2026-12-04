@@ -1,6 +1,6 @@
 class_name CutlineGroupView
 extends PanelContainer
-## One group (A-D) drawn as a row, like the board it is based on: its letter and colour on the left, a chip
+## One group (A-D) drawn as a row, like the board it is based on: its tile (letter and colour) on the left, a chip
 ## for each card slot, and the limit on counted value and how many slots are used on the right. While
 ## drafting the chips are in the order they were placed and FACE DOWN (in their owner's colour; the number is
 ## shown only to the seat the screen says may see it); after the count they are face up, in counting order
@@ -16,9 +16,17 @@ signal chosen(index: int)
 signal card_counted(entry: Dictionary)
 
 const ChipScene: PackedScene = preload("res://games/cutline/scenes/chip.tscn")
+## The group's tile (its letter on its colour), A to D.
+const TILES: Array[Texture2D] = [
+	preload("res://games/cutline/assets/groups/group_a.png"),
+	preload("res://games/cutline/assets/groups/group_b.png"),
+	preload("res://games/cutline/assets/groups/group_c.png"),
+	preload("res://games/cutline/assets/groups/group_d.png"),
+]
 
 @onready var badge: PanelContainer = %Badge
-@onready var letter_label: Label = %Letter
+@onready var tile: TextureRect = %Tile
+@onready var letter_label: Label = %Letter   # hidden: the tile shows the letter (kept as the group's name)
 @onready var limit_label: Label = %Limit
 @onready var count_label: Label = %Count
 @onready var sum_label: Label = %Sum
@@ -55,7 +63,7 @@ func setup(new_index: int, new_icons: Array) -> void:
 	index = new_index
 	icons = new_icons
 	letter_label.text = CutlineGroup.NAMES[new_index]
-	badge.add_theme_stylebox_override("panel", CutlineStyle.flat(CutlineStyle.group_color(new_index), CutlineStyle.group_color(new_index).darkened(0.4), 2, 10, 2))
+	tile.texture = TILES[posmod(new_index, TILES.size())]
 	_restyle()
 
 

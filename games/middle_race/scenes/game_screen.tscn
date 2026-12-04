@@ -54,8 +54,10 @@ layout_mode = 2
 [node name="HeaderSpacer" type="Control" parent="Page/Layout/Header"]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Status" type="Label" parent="Page/Layout/Header"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1

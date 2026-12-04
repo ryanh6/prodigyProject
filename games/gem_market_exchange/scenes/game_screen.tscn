@@ -71,6 +71,7 @@ text = "Menu"
 
 [node name="StatusRow" type="HBoxContainer" parent="Page/Layout"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 mouse_filter = 2
 

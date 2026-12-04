@@ -156,7 +156,7 @@ func _resize_page() -> void:
 	header.custom_minimum_size.y = maxf(HEADER_HEIGHT, round_tracker_bottom() - bounds.position.y)
 	# The board is as wide as the page and keeps its art's shape; the strip goes right under it.
 	# (On a short, wide window it gets whatever height is left, and fits its art into that.)
-	var top_rows := header.custom_minimum_size.y + status_row.get_combined_minimum_size().y
+	var top_rows := header.custom_minimum_size.y + (status_row.get_combined_minimum_size().y if status_row.visible else 0.0)
 	var room := bounds.size.y - BOARD_RESERVE - top_rows
 	board.custom_minimum_size.y = floorf(minf(bounds.size.x * GemMarketBoard.ART_SIZE.y / GemMarketBoard.ART_SIZE.x, room))
 	_align_roster()

@@ -9,7 +9,7 @@ const GOOD := Color("#2e8b46")
 const BAD := Color("#b8352b")
 const MUTED := Color(0.42, 0.36, 0.3)
 ## One colour per group: A, B, C, D.
-const GROUP_COLORS: Array[Color] = [Color("#d9453b"), Color("#2f78c4"), Color("#3b9e4b"), Color("#8a4fc2")]
+const GROUP_COLORS: Array[Color] = [Color("#2f78c4"), Color("#d9453b"), Color("#3b9e4b"), Color("#8a4fc2")]
 
 
 static func group_color(index: int) -> Color:

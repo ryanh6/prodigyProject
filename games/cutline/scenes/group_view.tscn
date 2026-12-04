@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://games/cutline/ui/group_view.gd" id="1_script"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_badge"]
+
 [node name="GroupView" type="PanelContainer"]
 custom_minimum_size = Vector2(0, 0)
 script = ExtResource("1_script")
@@ -13,13 +15,22 @@ theme_override_constants/separation = 12
 
 [node name="Badge" type="PanelContainer" parent="Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(52, 52)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_badge")
+
+[node name="Tile" type="TextureRect" parent="Row/Badge"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Letter" type="Label" parent="Row/Badge"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "A"

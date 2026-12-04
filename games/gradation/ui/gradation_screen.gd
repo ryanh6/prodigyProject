@@ -743,7 +743,7 @@ func _move_to(node: Control, new_parent: Node) -> void:
 
 func _info_height() -> float:
 	var shown := game == null or game.settings.get_bool(&"show_round_history")
-	return 32.0 + 56.0 + (50.0 if shown else 0.0)
+	return 32.0 + (50.0 if shown else 0.0)
 
 
 func _apply_sizes(inner: Rect2) -> void:
