@@ -276,9 +276,11 @@ func _replay_controls() -> void:
 	var replay := ReplayController.new()
 	root.add_child(replay)
 	replay.open(saved)
-	var normal_tempo := Motion.speed_scale
+	var normal_tempo := 1.0   # what the project runs at outside the replay (open() already switched it)
+	check(Motion.speed_scale == ReplayController.INSTANT_SCALE and Motion.reduced_motion, "a replay has no animations: every tween finishes at once, loops hold still")
+	check(RoundOverlay.suppressed and not CoinTossOverlay.enabled and not DiceRollOverlay.enabled and not replay.shows_round_summaries(), "...and no overlays or summaries")
 	replay.set_speed(8.0)
-	check(Motion.speed_scale == 8.0, "speed changes the project's tempo while a replay is open")
+	check(Motion.speed_scale == ReplayController.INSTANT_SCALE and replay.speed == 8.0, "speed only changes the gap between moves")
 	var changes: Array = []
 	replay.playing_changed.connect(func(on: bool) -> void: changes.append(on))
 	replay.play()
@@ -300,7 +302,7 @@ func _replay_controls() -> void:
 	check(replay.position == 0 or replay.playing, "play at the end starts over")
 	replay.pause_playback()
 	replay.shutdown()
-	check(Motion.speed_scale == normal_tempo, "the tempo is given back when the replay closes")
+	check(Motion.speed_scale == normal_tempo and not Motion.reduced_motion and not RoundOverlay.suppressed, "the tempo and the overlays are given back when the replay closes")
 	replay.free()
 
 	print("# a record the rules refuse, and a game that isn't installed")

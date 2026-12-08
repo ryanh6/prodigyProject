@@ -248,11 +248,11 @@ func _write(key: StringName, value: Variant) -> void:
 	changed.emit()
 
 
-## Rows that belong to a toggle (SettingDef.shown_when) are shown only while it is on.
+## Rows that belong to another option (SettingDef.shown_when) are shown only while it is on, or has their value.
 func _refresh_shown() -> void:
 	for def in _settings.schema.entries:
 		if def.shown_when != &"" and _rows.has(def.key):
-			(_rows[def.key] as Control).visible = _settings.schema.has_key(def.shown_when) and bool(_settings.get_value(def.shown_when))
+			(_rows[def.key] as Control).visible = def.is_shown_in(_settings)
 
 
 ## The card fills the page (the scene's fill flags), up to CARD_WIDTH on a very wide window.

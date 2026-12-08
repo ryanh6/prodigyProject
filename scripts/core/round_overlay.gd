@@ -9,6 +9,9 @@ signal continue_requested
 ## move can't skip the result by accident.
 const CLICK_GRACE_MS: int = 450
 
+## On: `show_message` shows nothing (a replay shows the table alone, with no intros or results over it).
+static var suppressed: bool = false
+
 var _accept_clicks_after: int = 0
 var _blink: Tween
 
@@ -18,6 +21,9 @@ var _blink: Tween
 
 
 func show_message(title: String, detail: String, hint: String) -> void:
+	if suppressed:
+		dismiss()
+		return
 	title_label.text = title
 	detail_label.text = detail
 	hint_label.text = hint

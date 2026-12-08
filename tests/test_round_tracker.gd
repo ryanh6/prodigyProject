@@ -47,7 +47,7 @@ func run() -> void:
 
 	print("# which games show rounds")
 	var expected := {&"black_and_white": true, &"card_chess": true, &"cutline": true, &"gem_market_exchange": true,
-		&"gradation": true, &"heavy_load_13": true, &"equation_tower": false, &"middle_race": false}
+		&"gradation": true, &"heavy_load_13": true, &"equation_tower": false, &"middle_race": false, &"otrio": true}
 	for id: StringName in expected:
 		var game := GameRegistry.find(id)
 		if game == null:

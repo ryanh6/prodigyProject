@@ -48,8 +48,8 @@ func run() -> void:
 	check(racers.size() == 1 and racers[0].id == &"middle_race" and GameRegistry.search("", 11).size() == 1 and GameRegistry.search("", 13).size() == 1 and GameRegistry.search("", 14).is_empty(), "players filter: only Middle Race takes 10, 11 or 13 players, and nothing takes 14")
 	var three_ids := GameRegistry.search("", 3).map(func(g: GameDescriptor) -> StringName: return g.id)
 	check(seven.size() == 1 and seven[0].id == &"heavy_load_13", "players filter: only Heavy 13 takes 7 players")
-	check(three_ids.size() == 4 and three_ids.has(&"heavy_load_13") and three_ids.has(&"equation_tower") and three_ids.has(&"black_and_white") and three_ids.has(&"gradation"),
-		"players filter: Heavy 13 (3-7), Equation Tower (2-6), Black and White and Gradation (2-3) take 3 players")
+	check(three_ids.size() == 5 and three_ids.has(&"heavy_load_13") and three_ids.has(&"equation_tower") and three_ids.has(&"black_and_white") and three_ids.has(&"gradation") and three_ids.has(&"otrio"),
+		"players filter: Heavy 13 (3-7), Equation Tower (2-6), Otrio (2-4), Black and White and Gradation (2-3) take 3 players")
 	check(eight.size() == 2 and eight_ids.has(&"middle_race") and eight_ids.has(&"cutline"), "players filter: Middle Race and Cutline take 8 players")
 	var nine_ids := GameRegistry.search("", 9).map(func(g: GameDescriptor) -> StringName: return g.id)
 	check(nine_ids.size() == 2 and nine_ids.has(&"middle_race") and nine_ids.has(&"gem_market_exchange"), "players filter: Middle Race and Gem Market Exchange take 9 players")

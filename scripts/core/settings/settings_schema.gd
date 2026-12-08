@@ -22,10 +22,12 @@ var entries: Array[SettingDef] = []
 var _section: String = ""
 
 
-## The option added last belongs to the BOOL option `key`: the options screen shows it only while `key` is on.
-func only_when(key: StringName) -> SettingsSchema:
+## The option added last belongs to the option `key`: the options screen shows it only while `key` is on (a BOOL
+## option), or, with `value`, only while `key` has that value (a CHOICE option: `.only_when(&"match_mode", "rounds")`).
+func only_when(key: StringName, value: Variant = true) -> SettingsSchema:
 	if not entries.is_empty():
 		entries[-1].shown_when = key
+		entries[-1].shown_value = value
 	return self
 
 

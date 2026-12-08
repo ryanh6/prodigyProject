@@ -143,6 +143,8 @@ func _case(game_id: String, players: int) -> void:
 	replay.set_speed(8.0)
 
 	var hidden_ok := true
+	var no_summary := true
+	var no_overlay := true
 	var steps := 0
 	var bar: ReplayBar = main.replay_bar
 	var third := maxi(replay.total() / 3, 1)
@@ -155,14 +157,17 @@ func _case(game_id: String, players: int) -> void:
 		else:
 			replay.step_forward()
 		await create_timer(0.07).timeout
-		if main.screens.current_screen() == &"round_summary":
-			await _wait(func() -> bool: return main.screens.current_screen() != &"round_summary" or main._showing_results, 12.0)
+		no_summary = no_summary and main.screens.current_screen() == &"game"
+		var overlay := main.game_screen.get_node_or_null("%RoundOverlay") as Control
+		no_overlay = no_overlay and (overlay == null or not overlay.visible)
 		if game_id == "black_and_white":
 			hidden_ok = hidden_ok and _bw_hidden(main.game_screen)
 		if game_id == "heavy_load_13" and replay.logic.phase == HeavyLoad13Game.Phase.PICKING:
 			for seat in players:
 				hidden_ok = hidden_ok and main.game_screen._pick_visible(seat)
 	check(replay.at_end() and replay.problem == "", "all %d commands played through the screen" % replay.total())
+	check(no_summary, "a replay never leaves the table: no round summaries, no end-of-match screens")
+	check(no_overlay, "no round intros or results over the table")
 	check(hidden_ok, "the screen always showed the spectator view (Black and White: every number; Heavy 13: every pick shown)")
 	check(replay.logic.is_match_over() or game_id == "card_chess", "the match ended in the replay")
 

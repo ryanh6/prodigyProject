@@ -87,6 +87,11 @@ func auto_continue_summary() -> bool:
 	return false
 
 
+## False when the shell should skip round summaries and end-of-match results altogether (a replay).
+func shows_round_summaries() -> bool:
+	return true
+
+
 ## May this device close the round summary? Always, except online for everyone but the host
 ## (Player 1): the others wait for the host to continue.
 func may_continue_summary() -> bool:

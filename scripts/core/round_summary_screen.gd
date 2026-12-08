@@ -405,6 +405,23 @@ func final_badges() -> Array[int]:
 	return kinds
 
 
+## The emblems a summary of `entries` would hand on (final_badges) without showing it, for a replay, which skips
+## the summary. Empty when it would hand none on.
+static func badges_for(entries: Array) -> Array:
+	var scores: Array[int] = []
+	var recency: Array[int] = []
+	var wanted := false
+	var boxes := true
+	for entry in entries:
+		scores.append(int(entry.get("score", 0)))
+		recency.append(int(entry.get("recency", -1)))
+		wanted = wanted or bool(entry.get("rank_badges", false))
+		boxes = boxes and bool(entry.get("show_score", true))
+	if not wanted or (boxes and entries.size() <= MAX_UNRANKED_PLAYERS):
+		return []
+	return RankBadge.kinds_for(scores, recency)
+
+
 ## True when the summary on show asked for rank emblems.
 func wants_badges() -> bool:
 	return _rank_badges and not _duel

@@ -540,6 +540,13 @@ func _on_match_started() -> void:
 func _show_round_summary(entries: Array, round_number: int = 0) -> void:
 	if game_screen == null or controller == null:
 		return
+	if not controller.shows_round_summaries():
+		# A replay skips the summary: the table stays up until the next move. The emblems still follow the players.
+		var badges := RoundSummaryScreen.badges_for(entries)
+		game_screen.round_summary_closed.call_deferred()
+		if not badges.is_empty():
+			game_screen.show_rank_badges.call_deferred(badges)
+		return
 	_summary_serial += 1
 	_summary_close_pending = false
 	_showing_results = false
@@ -563,8 +570,8 @@ func _show_round_summary(entries: Array, round_number: int = 0) -> void:
 ## titled by the game: who won), and a click there leaves for the title screen. Every player clicks through on
 ## their own (nothing is announced to the other players).
 func _show_match_results(entries: Array, title: String) -> void:
-	if game_screen == null or controller == null:
-		return
+	if game_screen == null or controller == null or not controller.shows_round_summaries():
+		return   # a replay ends on the table
 	_showing_results = true
 	_summary_close_pending = false
 	_results_entries = entries
@@ -591,8 +598,8 @@ func _show_winners() -> void:
 ## The winner alone (GameScreenBase.request_winner): after the final summary when the game sent its entries,
 ## otherwise straight from the game screen.
 func _show_lone_winner(entry: Dictionary, seat: int, title: String, summary_entries: Array = []) -> void:
-	if game_screen == null or controller == null:
-		return
+	if game_screen == null or controller == null or not controller.shows_round_summaries():
+		return   # a replay ends on the table
 	if not summary_entries.is_empty():
 		_show_match_results(summary_entries, title)
 		_lone_winner = {"entry": entry, "seat": seat}   # a click on the summary brings it (_show_winners)

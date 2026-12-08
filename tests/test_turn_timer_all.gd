@@ -5,7 +5,7 @@ extends SceneTree
 
 ## Every turn-based game. Equation Tower is real-time (its phases have clocks of their own) and has no turn timer.
 const GAMES: Array[StringName] = [&"card_chess", &"black_and_white", &"middle_race", &"heavy_load_13", &"cutline",
-	&"gem_market_exchange"]
+	&"gem_market_exchange", &"otrio"]
 ## Games where a timeout can't decide the match by itself (Card Chess: a skipped turn moves no piece).
 const ENDLESS_ON_TIMEOUTS: Array[StringName] = [&"card_chess"]
 const SEED := 4242

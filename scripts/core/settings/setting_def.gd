@@ -19,6 +19,20 @@ var hidden: bool = false
 ## (the "Time per turn" under "Turn timer", say). Empty: always shown. The value is kept (and saved) either way;
 ## a game reads it only when the option it belongs to is on.
 var shown_when: StringName = &""
+## The value `shown_when` must have for this row to show: `true` for a toggle (the usual case), or one of a CHOICE
+## option's values ("Points to win" only while "Win by" is "First to a score").
+var shown_value: Variant = true
+
+
+## Should the options screen show this row, given the settings it is showing? (Always, unless it belongs to another
+## option: then only while that option has `shown_value`.)
+func is_shown_in(settings: GameSettings) -> bool:
+	if shown_when == &"":
+		return true
+	if not settings.schema.has_key(shown_when):
+		return false
+	var value: Variant = settings.get_value(shown_when)
+	return typeof(value) == typeof(shown_value) and value == shown_value
 ## CHOICE: Array of {"value": Variant, "label": String}.
 var choices: Array = []
 ## INT: inclusive range.

@@ -249,6 +249,12 @@ func _test_games_use_the_bases() -> void:
 	var coin: Node = load("res://games/heavy_load_13/scenes/coin_view.tscn").instantiate()
 	check(coin is GameChip and coin.aspect == HeavyLoadCoin.ASPECT, "Heavy 13's chip is a GameChip, at its art's shape")
 	coin.free()
+	var ring: Node = load("res://games/otrio/scenes/ring_view.tscn").instantiate()
+	check(ring is GameChip and ring.aspect == OtrioRing.ASPECT, "Otrio's ring is a GameChip (drawn, round)")
+	var ring_ghost: GameChip = (ring as OtrioRing).make_ghost(root)
+	check(ring_ghost is OtrioRing and ring_ghost.kind == ring.kind, "...and a flying Otrio ring is the same ring")
+	ring_ghost.free()
+	ring.free()
 	var carried: Array = []
 	for part in ["cube", "coin"]:
 		var loot := HeavyLoadFlyingLoot.new()
